@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f7aef8?style=flat-square"></a>
 </p>
 
-# Brain View
+# Brain View / Second Brain
 
 **See your vault as a living brain.** Every note becomes a glowing particle in a 3D brain and nervous system. Each folder gets its own region, and as a folder grows its notes flow down its own stretch of the spine and out along its nerves. Spin it, zoom into it, double-click a region to fly into that folder, or switch to graphs, layouts and charts of everything you've written.
 
