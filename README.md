@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blrzzybruh-glitch/obsidian-brain-view?style=flat-square&color=7bdff2&label=release"></a>
-  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blrzzybruh-glitch/obsidian-brain-view/total?style=flat-square&color=c77dff"></a>
+  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blrzzybruh-glitch/obsidian-brain-view-Second-Brain?style=flat-square&color=7bdff2&label=release"></a>
+  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/total?style=flat-square&color=c77dff"></a>
   <img alt="Obsidian 1.0+" src="https://img.shields.io/badge/Obsidian-1.0%2B-8b6cef?style=flat-square">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f7aef8?style=flat-square"></a>
 </p>
@@ -65,12 +65,12 @@ It runs entirely inside Obsidian: no account, no server and no AI. Your notes ne
 
 1. Install and enable **BRAT** (Obsidian42 - BRAT) from Community plugins.
 2. Run the command **BRAT: Add a beta plugin for testing**.
-3. Paste `blrzzybruh-glitch/obsidian-brain-view` and confirm.
+3. Paste `blrzzybruh-glitch/obsidian-brain-view-Second-Brain` and confirm.
 4. Enable **Brain View** under **Settings → Community plugins**.
 
 ### Option 3: Manual
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases/latest).
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases/latest).
 2. In your vault, create the folder `.obsidian/plugins/brain-view/`. The `.obsidian` folder is hidden: on macOS press `Cmd+Shift+.` in Finder to show it, and on Windows turn on **View → Hidden items**.
 3. Put the three files in that folder.
 4. In Obsidian, open **Settings → Community plugins**, click the refresh icon, and turn on **Brain View**.
@@ -224,7 +224,7 @@ Notes without a `date:` field use their file's creation date. If you imported ma
 Turn off **Links** or **Turning** in View settings. Above 5,000 notes Brain View already draws a lighter body, and above 20,000 links it draws a fixed sample.
 
 **Something else?**
-[Open an issue](https://github.com/blrzzybruh-glitch/obsidian-brain-view/issues) with your Obsidian version and what you saw.
+[Open an issue](https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/issues) with your Obsidian version and what you saw.
 
 ---
 
