@@ -1,0 +1,15 @@
+# Each user's own settings, written by Obsidian into the plugin folder. Never publish these.
+data.json
+
+# Notes, vault config and exports must never end up in this repository.
+*.md.backup
+.obsidian/
+*.canvas
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log

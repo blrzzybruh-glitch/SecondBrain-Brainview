@@ -1,0 +1,249 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Brain View: your Obsidian vault as a living brain and nervous system" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blrzzybruh-glitch/obsidian-brain-view?style=flat-square&color=7bdff2&label=release"></a>
+  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blrzzybruh-glitch/obsidian-brain-view/total?style=flat-square&color=c77dff"></a>
+  <img alt="Obsidian 1.0+" src="https://img.shields.io/badge/Obsidian-1.0%2B-8b6cef?style=flat-square">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f7aef8?style=flat-square"></a>
+</p>
+
+# Brain View
+
+**See your vault as a living brain.** Every note becomes a glowing particle in a 3D brain and nervous system. Each folder gets its own region, and as a folder grows its notes flow down its own stretch of the spine and out along its nerves. Spin it, zoom into it, double-click a region to fly into that folder, or switch to graphs, layouts and charts of everything you've written.
+
+It runs entirely inside Obsidian: no account, no server and no AI. Your notes never leave your computer.
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Mouse and trackpad controls](#mouse-and-trackpad-controls)
+- [Keyboard shortcuts in the view](#keyboard-shortcuts-in-the-view)
+- [Commands and hotkeys](#commands-and-hotkeys)
+- [Settings](#settings)
+- [How your notes are placed](#how-your-notes-are-placed)
+- [Privacy](#privacy)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+- [Credits](#credits)
+
+---
+
+## Features
+
+| | |
+|---|---|
+| 🧠 **Brain and nervous system** | Notes are particles in a rotating 3D brain, spinal cord and nerves. Each top-level folder owns a region; two folders get a hemisphere each. The most-linked notes stay in the brain, and the rest spill down that folder's own stretch of the nervous system. |
+| 🗺️ **Brain map** | A small 3D copy of the body, coloured by folder. Hover a folder to light it up in the main view, and click it to fly there. You can open it with a hotkey from anywhere in Obsidian. |
+| ✈️ **Fly to a folder** | Double-click any part of the body to fly to that folder. Its notes light up and the folder opens in the Navigator. Esc flies you back. |
+| 🔍 **Zoom and pan like a map** | Scroll or pinch zooms toward the pointer (up to 25×) and Shift-drag pans. Folder labels appear as you zoom in. |
+| 🗂️ **Navigator** | A folder tree with counts, recent notes, and searchable, sortable note cards with previews. |
+| 📈 **Timeline** | Activity by month, labels over time, activity by area, and days you wrote. Drag across any chart to light those notes in the brain. |
+| 🧮 **Table builder** | Arrange notes by any two fields in 7 layouts (Grid, Ribbon, Wheel, Spheres, Shells, Clusters, Folders), or answer questions with 9 charts (Stream, Flow, Chord, Clock, Calendar, Returns, Lifelines, Balance, Waves). You can also merge and fold values, save tables, and export CSV or PNG. |
+| 🎨 **Themes** | 6 interface themes (Original, Midnight, Graphite, Pine, Plum, Ember) and 7 data palettes, with a frosted-glass interface. |
+| ⚡ **Fast** | Smooth with 10,000+ notes. It stops redrawing when nothing moves, so it costs nothing while idle. |
+| ♿ **Accessible** | Everything works from the keyboard, regions are announced to screen readers, and reduced-motion settings are respected. |
+
+---
+
+## Installation
+
+> Brain View works on **desktop** Obsidian 1.0 or newer (macOS, Windows, Linux).
+
+### Option 1: Community plugins (once it's listed)
+
+1. Open **Settings → Community plugins** and turn off **Restricted mode** if it's on.
+2. Click **Browse** and search for **Brain View**.
+3. Click **Install**, then **Enable**.
+
+### Option 2: BRAT (beta installs and automatic updates)
+
+1. Install and enable **BRAT** (Obsidian42 - BRAT) from Community plugins.
+2. Run the command **BRAT: Add a beta plugin for testing**.
+3. Paste `blrzzybruh-glitch/obsidian-brain-view` and confirm.
+4. Enable **Brain View** under **Settings → Community plugins**.
+
+### Option 3: Manual
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/blrzzybruh-glitch/obsidian-brain-view/releases/latest).
+2. In your vault, create the folder `.obsidian/plugins/brain-view/`. The `.obsidian` folder is hidden: on macOS press `Cmd+Shift+.` in Finder to show it, and on Windows turn on **View → Hidden items**.
+3. Put the three files in that folder.
+4. In Obsidian, open **Settings → Community plugins**, click the refresh icon, and turn on **Brain View**.
+
+---
+
+## Getting started
+
+1. Click the **brain icon** in the left ribbon, or run **Brain View: Open brain** from the command palette (`Cmd/Ctrl+P`).
+2. The view opens in a new tab with your vault as a brain and nervous system, slowly turning.
+3. Hover a dot to see the note, and click it for details. Double-click any part of the body to fly into that folder.
+4. Open **View settings** (the sliders button, top right) to change colours, grouping, motion and more.
+5. Optional: set a hotkey for the brain map (see [Commands and hotkeys](#commands-and-hotkeys)).
+
+The sidebar's **Brain, Navigator, Timeline** and **Table builder** buttons switch between the main tools.
+
+---
+
+## Mouse and trackpad controls
+
+| Action | What it does |
+|---|---|
+| **Drag** | Turns the brain |
+| **Shift + drag**, **right-drag** or **middle-drag** | Pans the view |
+| **Scroll** or **pinch** | Zooms toward the pointer (0.3× to 25×) |
+| **Hover a dot** | Shows the note's name, type, date and folder |
+| **Hover the body** | Highlights that folder's region and shows its note count |
+| **Click a dot** | Opens the note's detail panel, lights the links three hops out, and offers **Focus in the brain** |
+| **⌘ + click** (Mac) or **Ctrl + click** (Windows/Linux) a dot | Opens the note in Obsidian |
+| **Double-click the body** | Flies to that folder, lights its notes and opens it in the Navigator |
+| **Double-click empty space** | Flies back to where you were |
+| **Click a legend row** | Lights that group and shows a summary of it |
+| **Drag across a Timeline chart** | Lights the notes from that period |
+
+**Brain map:** drag to turn it, hover a folder to light it in the main view, and click a folder to fly there.
+
+---
+
+## Keyboard shortcuts in the view
+
+These work while the Brain View tab has focus. Click anywhere in the view first.
+
+| Key | What it does |
+|---|---|
+| `⌘K` / `Ctrl+K` | Jump to search |
+| `Enter` in search | Open the first match's detail panel |
+| `Enter` with a note's detail panel open | Open that note in Obsidian |
+| `0` | Reset the view (angle, zoom and pan) |
+| `Esc` | Close the top-most thing, in this order: brain map → walkthrough → search results → flown-in folder → detail panel → side panel → view settings → selection |
+| `Enter` on a legend row | Fly to that folder |
+| `←` `→` `↑` `↓` in the brain map | Step between folders; the map turns to face each one |
+| `Enter` in the brain map | Fly to the highlighted folder |
+| `Tab` | Moves through every control, as everywhere in Obsidian |
+
+---
+
+## Commands and hotkeys
+
+Brain View adds three commands. **None has a hotkey by default**, so it never clashes with your setup, and you can give each one any key you like.
+
+| Command | What it does |
+|---|---|
+| **Brain View: Open brain** | Opens the Brain View tab, or switches to it |
+| **Brain View: Search the brain** | Opens the view and puts the cursor in its search box |
+| **Brain View: Toggle brain map** | Opens or closes the brain map, from anywhere in Obsidian |
+
+### Setting your own hotkeys
+
+1. Open **Settings → Hotkeys**.
+2. Type **Brain View** in the search box to filter the list to these three commands.
+3. Click the **⊕** (plus) next to a command.
+4. Press the key combination you want, e.g. `Cmd+Shift+B` for the brain map.
+5. Done. It saves straight away. If Obsidian shows a red conflict warning, the keys are already used by another command: pick another combination, or remove the other one.
+
+**Shortcut:** in Brain View, open **View settings → Controls → Set in Hotkeys**. It opens the Hotkeys page already filtered to Brain View.
+
+**Suggested hotkeys.** Obsidian warns you if one is already taken in your setup:
+
+| Command | macOS | Windows / Linux |
+|---|---|---|
+| Open brain | `Cmd+Shift+B` | `Ctrl+Shift+B` |
+| Toggle brain map | `Cmd+Shift+M` | `Ctrl+Shift+M` |
+| Search the brain | `Cmd+Shift+K` | `Ctrl+Shift+K` |
+
+To remove a hotkey, click the **×** next to it in the same place.
+
+---
+
+## Settings
+
+Open **View settings** with the sliders button in the top right of the view. Your choices are saved automatically.
+
+| Section | Setting | What it does |
+|---|---|---|
+| **Appearance** | Colour theme | Original, Midnight, Graphite, Pine, Plum or Ember |
+| | Data colours | Default, Lava, Ocean, Forest, Aurora, Mono or Sunset |
+| **Form** | Anatomy ↔ Layout | Slides the notes smoothly from the brain into the chosen layout |
+| | Table builder | Opens the Table builder |
+| | Notes | Shows or hides the note particles |
+| **Groups** | Group by | **Folder** (top-level folder, the default), **Subfolder**, any date, type, status, tag, or any frontmatter field used by 5 or more notes |
+| | ↳ Layout | Graph, Spheres or Clusters |
+| | Split | Pushes groups further apart |
+| | Labels | What is lit, All or None |
+| | Hide unsorted | Hides notes that have no value for the grouping |
+| | Legend | Shows or collapses the legend (you can also click its title) |
+| **Motion** | Turning, Speed | Auto-rotation and how fast it turns |
+| **Controls** | Brain map hotkey | Opens Obsidian's Hotkeys page filtered to Brain View |
+| **Drawn** | Links, Brain outline, Point size | What's drawn and how big |
+| **Footer** | Fewer / More options, Walkthrough, Show a demo brain, Reset | A guided tour, a 3,000-note sample vault, and back to defaults |
+
+---
+
+## How your notes are placed
+
+- **Folders become regions.** Each top-level folder owns a patch of the brain, a band of the spinal cord and the nerves that leave it. With two folders, each gets a hemisphere.
+- **The brain fills first.** The brain holds about 400 notes (more in big vaults). Each folder's most-linked notes stay in its brain region, and the rest flow down its spine band and out along its nerves.
+- **Frontmatter is used if present.** None of it is required:
+
+| Field | Used for |
+|---|---|
+| `type` or `kind` | "What it is" (idea, decision, question, concept…) |
+| `status` | Project status |
+| `date` or `created` | When the note was written (otherwise the file's creation date) |
+| `speaker`, `source`, `project`, `area`, `hub`, `mode` | Extra grouping options |
+| `tags` and inline `#tags` | The Tag grouping |
+| any other field used by 5+ notes | Appears automatically as a grouping option |
+
+---
+
+## Privacy
+
+- Brain View **makes no network requests**: no analytics, no telemetry, no AI calls.
+- It only **reads** your notes, through Obsidian's own API, to draw them. It never changes them.
+- The only file it writes is its own settings file, `.obsidian/plugins/brain-view/data.json`.
+
+---
+
+## Troubleshooting
+
+**I see a flat graph, not a brain.**
+Open **View settings** and drag **Anatomy ↔ Layout** all the way left.
+
+**My hotkey doesn't do anything.**
+Check **Settings → Hotkeys** for a red conflict warning on that key, and pick a different combination if there is one.
+
+**The Timeline is one big spike.**
+Notes without a `date:` field use their file's creation date. If you imported many notes at once, they share a date. Add `date: 2025-03-14` to a note's frontmatter to place it correctly.
+
+**It's slow on a huge vault.**
+Turn off **Links** or **Turning** in View settings. Above 5,000 notes Brain View already draws a lighter body, and above 20,000 links it draws a fixed sample.
+
+**Something else?**
+[Open an issue](https://github.com/blrzzybruh-glitch/obsidian-brain-view/issues) with your Obsidian version and what you saw.
+
+---
+
+## Development
+
+There's no build step: `main.js` is the plugin.
+
+1. Clone this repository into a test vault's `.obsidian/plugins/brain-view/`.
+2. Edit `main.js` or `styles.css`, then in Obsidian run **Reload app without saving**.
+3. Run the self-test: start a local web server in the repository folder, e.g. `python3 -m http.server`, and open `http://localhost:8000/tests/selftest.html`. It should say **ALL PASS**.
+
+**Releasing:** set the new version in `manifest.json` and `versions.json`, commit and push. Then, with the [GitHub CLI](https://cli.github.com), create a release named after that exact version number, with the three install files attached: `gh release create 1.0.1 main.js manifest.json styles.css --title 1.0.1 --notes "What changed"`.
+
+---
+
+## Credits
+
+- The sidebar art traces the hands from Michelangelo's *The Creation of Adam* (Sistine Chapel, c. 1512), which is in the public domain, drawn in text characters.
+- The starburst between the fingertips is a tribute to Claude. **Brain View is an independent project and is not affiliated with or endorsed by Anthropic or Obsidian.**
+
+## Licence
+
+[MIT](LICENSE). Free to use, change and share.

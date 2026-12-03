@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Open in a browser (via a local web server) to check the layout engine. -->
+<meta charset="utf-8">
+<title>Brain View self-test</title>
+<pre id="out">running…</pre>
+<script>window.module = { exports: {} }; window.require = () => ({ Plugin: class {}, ItemView: class {} });</script>
+<script src="../main.js"></script>
+<script>
+const T = module.exports._test, lines = [], fail = [];
+const check = (ok, msg) => { (ok ? lines : fail).push((ok ? 'PASS ' : 'FAIL ') + msg); };
+const d = T.makeDemo(1500);
+d.notes.forEach((n) => { n.date = n.ctime; });
+const F = Object.fromEntries(T.buildFields(d.notes).map((f) => [f.key, f]));
+const ids = d.notes.map((_, i) => i);
+for (const form of ['grid', 'ribbon', 'wheel', 'spheres', 'shells', 'clusters', 'folders'])
+  for (const flat of [false, true]) for (const withB of [false, true]) {
+    const out = new Float32Array(d.notes.length * 3).fill(NaN);
+    const r = T.runForm(form, ids, d.notes, (i) => F.space.get(d.notes[i]), withB ? (i) => F.kind.get(d.notes[i]) : null, { out, aOrder: 'count', bOrder: 'name', flat, tree: false });
+    check([...out].every(Number.isFinite), `${form} flat=${flat} b=${withB}: every note placed`);
+    check(r.labels.length > 0, `${form} flat=${flat} b=${withB}: has labels`);
+  }
+const tree = new Float32Array(d.notes.length * 3).fill(NaN);
+T.runForm('folders', ids, d.notes, (i) => F.space.get(d.notes[i]), null, { out: tree, tree: true });
+check([...tree].every(Number.isFinite), 'folder tree: every note placed');
+const day = 864e5, base = Date.parse('2026-01-01T12:00:00');
+const st = T.dayStats([base, base + day, base + 2 * day, base + 5 * day, base + 5 * day + 3600e3]);
+check(st.days === 4 && st.best === 3, `dayStats counts days and longest run (got ${st.days} days, run ${st.best})`);
+const rects = []; T.treemap([{ w: 5 }, { w: 3 }, { w: 1 }, { w: 1 }], 0, 0, 10, 10, rects);
+const area = rects.reduce((s, [x0, y0, x1, y1]) => s + (x1 - x0) * (y1 - y0), 0);
+check(rects.length === 4 && Math.abs(area - 100) < 1e-6, 'treemap fills the box exactly once');
+check(T.regionOf(0, 1.55, 0.49) !== '(none)', 'front of the brain has a region name');
+
+// Anatomy: notes fill the brain first, then their own stretch of spine and nerves.
+const body = T.buildBody();
+for (const count of [200, 3000, 10000]) {
+  const demo = T.makeDemo(count), Fd = Object.fromEntries(T.buildFields(demo.notes).map((f) => [f.key, f]));
+  const groups = T.orderGroups(demo.notes.map((_, i) => i), (i) => Fd.folder.get(demo.notes[i]), 'count', demo.notes.map((x) => ({ date: x.ctime })));
+  const A = T.placeAnatomy(groups, count, body.nerves, false);
+  check([...A.anat].every(Number.isFinite), `${count} notes: every note has a finite anatomy position`);
+  let outside = 0, inBody = 0;
+  for (let i = 0; i < count; i++) {
+    const s = A.sections[A.sec[i]];
+    if (A.tt[i] < 0) { if (T.sectionOfPoint(A.anat[i * 3], A.anat[i * 3 + 1], A.anat[i * 3 + 2], -1, A.sections) !== A.sec[i]) outside++; }
+    else { inBody++; if (A.tt[i] < s.t0 - 1e-6 || A.tt[i] > s.t1 + 1e-6) outside++; }
+  }
+  check(outside === 0, `${count} notes: every note stays in its own brain patch or spine band (${outside} outside)`);
+  check(count > A.budget ? inBody === count - A.sections.reduce((s, _, gi) => s + Math.min(groups[gi].ids.length, Math.max(1, Math.round((A.budget * groups[gi].ids.length) / count))), 0) : inBody === 0,
+    `${count} notes: brain holds ${A.budget}, ${inBody} overflow into the body`);
+  A.sections.forEach((s, gi) => {
+    const centre = [T.BRAIN.cx + s.dir[0] * T.BRAIN.rx * 0.8, T.BRAIN.cy + s.dir[1] * T.BRAIN.ry * 0.8, s.dir[2] * T.BRAIN.rz * 0.8];
+    const mid = (s.t0 + s.t1) / 2, sp = T.spineAt(mid);
+    const ok = T.sectionOfPoint(...centre, -1, A.sections) === gi && T.sectionOfPoint(...sp, mid, A.sections) === gi;
+    if (!ok) fail.push(`FAIL ${count} notes: hit-test misses section ${s.key}`);
+  });
+  lines.push(`PASS ${count} notes: hit-test finds all ${A.sections.length} sections at their centres (unless listed above)`);
+}
+// Two top-level folders get a hemisphere each.
+const two = T.makeSections([{ key: 'Work', count: 150 }, { key: 'Study', count: 60 }], body.nerves);
+check(two[0].dir[0] < -0.5 && two[1].dir[0] > 0.5, 'two folders: one hemisphere each (left and right)');
+check(T.sectionOfPoint(T.BRAIN.cx - 0.3, T.BRAIN.cy, 0, -1, two) === 0 && T.sectionOfPoint(T.BRAIN.cx + 0.3, T.BRAIN.cy, 0, -1, two) === 1, 'two folders: the left half of the brain is the first folder, the right half the second');
+// The 3D map draws the body's own points in each folder's colour, so every folder must own some of the brain.
+for (const G of [2, 10, 40]) {
+  const secs = T.makeSections(Array.from({ length: G }, (_, i) => ({ key: 'f' + i, count: 1 + (i % 7) })), body.nerves);
+  const owned = new Set();
+  for (let k = 0; k < body.pts.length / 5; k++) if (body.pts[k * 5 + 4] < 0) owned.add(T.sectionOfPoint(body.pts[k * 5], body.pts[k * 5 + 1], body.pts[k * 5 + 2], -1, secs));
+  check(owned.size === G, `map, ${G} folders: every folder owns part of the brain (${owned.size}/${G})`);
+}
+const one = T.placeAnatomy([{ key: 'Only', ids: [0, 1, 2] }], 3, body.nerves, false);
+check(one.sections.length === 1 && [...one.anat].every(Number.isFinite), 'a vault with one folder still places every note');
+document.getElementById('out').textContent = (fail.length ? fail.concat(['']) : ['ALL PASS', '']).concat(lines).join('\n');
+</script>
