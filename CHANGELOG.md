@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- **Colour by:** a new View setting colours notes by any field (status, timeframe, court, year, or any property used by 5 or more notes) while they stay in their folder's part of the brain. Dates and numbers get a low-to-high gradient, shown as one bar in the legend. Hovering a note shows its value.
+- **Sliders fixed:** dragging Anatomy ↔ Layout no longer stops after one step, and the two Anatomy ↔ Layout sliders (View and Table builder) stay in sync.
+- **Slider values:** every slider now shows its value, and the Speed label updates as you drag.
+
 ## 1.0.0
 
 First public release.

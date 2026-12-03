@@ -171,6 +171,7 @@ Open **View settings** with the sliders button in the top right of the view. You
 | | Table builder | Opens the Table builder |
 | | Notes | Shows or hides the note particles |
 | **Groups** | Group by | **Folder** (top-level folder, the default), **Subfolder**, any date, type, status, tag, or any frontmatter field used by 5 or more notes |
+| | Colour by | **Same as group** (the default) or any field. Notes keep their place but take that field's colour. Dates and numbers fade low to high, so try the Lava or Ocean palette. |
 | | ↳ Layout | Graph, Spheres or Clusters |
 | | Split | Pushes groups further apart |
 | | Labels | What is lit, All or None |

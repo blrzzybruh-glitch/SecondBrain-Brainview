@@ -44,7 +44,7 @@
 .bm-row input[type="checkbox"]:checked { background: var(--bm-text); }
 .bm-row input[type="checkbox"]:checked::before { transform: translateX(12px); background: var(--bm-bg); }
 /* Range sliders: thin track, round thumb. */
-.bm input[type="range"] { appearance: none; -webkit-appearance: none; width: 120px; height: 16px; background: transparent; margin: 0; }
+.bm input[type="range"] { appearance: none; -webkit-appearance: none; width: 100px; height: 16px; background: transparent; margin: 0; }
 .bm input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: var(--bm-line); }
 .bm input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--bm-text); border: none; }
 .bm input[type="range"]::-moz-range-track { height: 2px; background: var(--bm-line); }
@@ -181,3 +181,6 @@
 
 /* Sidebar hands art: full sidebar width, edge to edge */
 .bm-mini { display: block; margin: 0 -12px; }
+.bm-val { flex: none; width: 30px; margin-left: -4px; text-align: right; font-size: 10px; color: var(--bm-dim); font-variant-numeric: tabular-nums; }
+.bm-ramp { display: flex; align-items: center; gap: 8px; }
+.bm-ramp i { display: block; width: 160px; height: 6px; border-radius: 3px; }

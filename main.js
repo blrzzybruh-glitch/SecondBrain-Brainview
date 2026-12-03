@@ -25,7 +25,7 @@ const TABLE = {
 const DEFAULTS = {
   theme: 'Original', palette: 'Default', turning: true, speed: 100, links: true, outline: 100, pointSize: 100,
   morph: 0, showNotes: true, groupBy: 'space', layout: 'graph', split: false, labels: 'lit', hideUnsorted: false,
-  order: 'oldest', fewer: false, pinned: [], saved: [], table: TABLE, legendCollapsed: false,
+  order: 'oldest', fewer: false, pinned: [], saved: [], table: TABLE, legendCollapsed: false, colourBy: '',
 };
 
 const FORMS = [['grid', 'Grid'], ['ribbon', 'Ribbon'], ['wheel', 'Wheel'], ['spheres', 'Spheres'], ['shells', 'Shells'], ['clusters', 'Clusters'], ['folders', 'Folders']];
@@ -74,6 +74,18 @@ const fmtDate = (t) => { const d = new Date(t); return `${d.getDate()} ${MON[d.g
 const show = (v) => (v === NONE ? 'Not yet sorted' : v);
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
+// A colour t (0–1) of the way along a palette, blending neighbouring colours; returns hex.
+const ramp = (p, t) => {
+  const x = Math.max(0, Math.min(1, t)) * (p.length - 1), i = Math.min(p.length - 2, Math.floor(x)), f = x - i;
+  const a = rgb(p[i]), b = rgb(p[i + 1]);
+  return '#' + a.map((v, k) => Math.round(v + (b[k] - v) * f).toString(16).padStart(2, '0')).join('');
+};
+// Values that have a natural order (dates, numbers) sort that way; returns null when the values are labels.
+const naturalOrder = (keys, time) => {
+  const vals = keys.filter((k) => k !== NONE);
+  if (!time && vals.filter((k) => /^-?\d+(\.\d+)?$/.test(String(k).trim())).length < vals.length * 0.8) return null;
+  return vals.slice().sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+};
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function isoWeek(t) {
   const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
@@ -618,7 +630,7 @@ function createBrain(root, host) {
   let raf = 0, last = performance.now(), dpr = 1, walkStep = -1, detailOf = null;
   // Anatomy sections, per-dust-point section, section colours, the hit-test grid and caches.
   let A = null, dustSec = new Int16Array(D), secRgb = [], secCol = [], secCount = [], grid = null, gridDirty = true, settled = false;
-  let labelCache = null, linkKeep = null, colourFn = () => '', cache = {};
+  let labelCache = null, linkKeep = null, colourFn = () => '', cache = {}, legendRamp = false;
   function wake() { settled = false; if (!raf) raf = requestAnimationFrame(frame); startMini(); }
   const navState = { scope: 'everything', query: '', sort: 'newest', limit: 150, collapsed: false, open: new Set() };
   const snippets = new Map();
@@ -629,7 +641,7 @@ function createBrain(root, host) {
   const setMorph = (v) => { if (tableOn()) S.table.morph = v; else S.morph = v; };
   const pal = () => PALETTES[S.palette] || PALETTES.Default;
   const groupKey = () => (tableOn() ? S.table.a : S.groupBy);
-  const colourKey = () => (tableOn() ? S.table.colour || S.table.a : S.groupBy);
+  const colourKey = () => (tableOn() ? S.table.colour || S.table.a : S.colourBy && F[S.colourBy] ? S.colourBy : S.groupBy);
   const field = (k) => F[k] || F.folder;
 
   // ----- data -----
@@ -721,11 +733,16 @@ function createBrain(root, host) {
 
     // Colours and legend from the colour field.
     const ck = tableOn() && !t.colour ? kA : (i) => field(colourKey()).get(notes[i]);
-    const cg = orderGroups(ids, ck, 'count', notes), p = pal();
+    let cg = orderGroups(ids, ck, 'count', notes);
+    const p = pal(), cf = tableOn() && !t.colour ? null : field(colourKey());
+    // Dates and numbers get a gradient in their natural order (oldest/lowest first); labels get distinct colours.
+    const order = cf && naturalOrder(cg.map((g) => g.key), cf.time);
+    if (order) { const at = new Map(order.map((k, j) => [k, j])); cg = cg.slice().sort((a, b) => (at.get(a.key) ?? 1e9) - (at.get(b.key) ?? 1e9)); }
     colour = new Array(n).fill(p[0]);
+    legendRamp = !!order && order.length > 8;
     legend = cg.map((g, i) => {
       // Step 3 through the palette so neighbouring groups (and a vault with just two) get contrasting colours.
-      const c = g.key === NONE ? '#6b6b6b' : p[(i * 3) % p.length];
+      const c = g.key === NONE ? '#6b6b6b' : order ? ramp(p, order.length > 1 ? order.indexOf(g.key) / (order.length - 1) : 0) : p[(i * 3) % p.length];
       let l = 0;
       for (const id of g.ids) { colour[id] = c; l += degree[id]; }
       return { key: g.key, ids: g.ids, notes: g.ids.length, links: l, color: c };
@@ -1189,7 +1206,8 @@ function createBrain(root, host) {
     if (hoverHit) { showTip(e, hoverHit.text); canvas.style.cursor = 'pointer'; }
     else if (hover >= 0) {
       const nt = notes[hover];
-      showTip(e, `${nt.name} · ${show(F.kind.get(nt))} · ${fmtDate(nt.date)} · ${F.folder.get(nt)}`);
+      const cf = !tableOn() && S.colourBy && F[S.colourBy];
+      showTip(e, `${nt.name} · ${show(F.kind.get(nt))} · ${fmtDate(nt.date)} · ${F.folder.get(nt)}${cf ? ` · ${cf.label}: ${show(cf.get(nt))}` : ''}`);
       canvas.style.cursor = 'pointer';
     } else if (hoverSec >= 0) {
       showTip(e, `${show(A.sections[hoverSec].key)} · ${secCount[hoverSec]} notes · double-click to open`);
@@ -1612,6 +1630,16 @@ toggle.setAttribute('aria-expanded', String(!S.legendCollapsed)); toggle.setAttr
 if (S.legendCollapsed) return;
 const grid = el('div', 'bm-legend-grid', legendEl), shown = legend.slice(0, 23);
 grid.id = gid;
+    // Many ordered values (days, years, numbers): one gradient bar from first to last instead of rows.
+    if (legendRamp) {
+      const vals = legend.filter((g) => g.key !== NONE), bar = el('div', 'bm-ramp', grid);
+      el('span', 'bm-count', bar, show(vals[0].key));
+      el('i', null, bar).style.background = `linear-gradient(90deg, ${vals.map((g) => g.color).join(',')})`;
+      el('span', 'bm-count', bar, show(vals[vals.length - 1].key));
+      const unsorted = legend.length - vals.length;
+      el('div', 'bm-count', grid, `${vals.length} values${unsorted ? ' · grey = not set' : ''} · hover a dot to see its value`);
+      return;
+    }
     for (const g of shown) {
       const row = el('button', 'bm-legend-row', grid);
       row.type = 'button';
@@ -1621,7 +1649,7 @@ grid.id = gid;
       el('span', 'bm-count', row, `${g.notes} · ${g.links}`);
       row.onclick = () => selectGroup(g.key, tableOn() && !S.table.colour ? axisKey : null);
       row.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); openSection(g.key, colourFn, tableOn() ? '' : colourKey()); } };
-      row.title = 'Click to light up · Enter to fly there and open the folder';
+      row.title = ['folder', 'space', 'folderPath'].includes(colourKey()) ? 'Click to light up · Enter to fly there and open the folder' : 'Click to light up · Enter to fly there';
     }
     el('div', 'bm-count', grid, `All ${legend.length} ${legend.length === 1 ? 'area' : 'areas'}${legend.length > 23 ? ' · ' + (legend.length - 23) + ' more' : ''}`);
   }
@@ -1670,9 +1698,20 @@ grid.id = gid;
     row(parent, label, c).onchange = () => set(c.checked);
     return c;
   }
-  function sliderInput(parent, label, get, set, min, max, step) {
+  // Sliders only change state while dragging: rebuilding the panel mid-drag would replace the slider under the pointer.
+  // Sliders that share a `sync` key (the two Anatomy ↔ Layout sliders) mirror each other.
+  const synced = new Map();
+  function sliderInput(parent, label, get, set, min, max, step, sync) {
     const s = el('input', 'slider'); s.type = 'range'; s.min = min; s.max = max; s.step = step || 1; s.value = get();
-    row(parent, label, s).oninput = () => set(+s.value);
+    row(parent, label, s);
+    const out = el('span', 'bm-val'); s.after(out);
+    s.show = () => { out.textContent = Math.round(+s.value) + '%'; };
+    s.show();
+    const peers = sync ? (synced.get(sync) || synced.set(sync, new Set()).get(sync)).add(s) : null;
+    s.oninput = () => {
+      set(+s.value); s.show();
+      if (peers) for (const o of peers) { if (!o.isConnected) peers.delete(o); else if (o !== s) { o.value = s.value; o.show(); } }
+    };
     return s;
   }
   function selectInput(parent, label, options, get, set) {
@@ -1712,12 +1751,13 @@ grid.id = gid;
       }
     }
     const fo = section(viewPanel, 'FORM');
-    sliderInput(fo, 'Anatomy ↔ Layout', () => morph() * 100, change((v) => { setMorph(v / 100); }, false), 0, 100);
+    sliderInput(fo, 'Anatomy ↔ Layout', () => morph() * 100, (v) => { setMorph(v / 100); save(); }, 0, 100, 1, 'morph');
     toggleInput(fo, 'Table builder', () => overlay === 'table', (v) => setOverlay(v ? 'table' : ''));
     toggleInput(fo, 'Notes', () => S.showNotes, change((v) => { S.showNotes = v; }));
     if (overlay === 'table') selectInput(fo, 'Order', [['oldest', 'Oldest first'], ['newest', 'Newest first']], () => S.order, change((v) => { S.order = v; }));
     const gr = section(viewPanel, 'GROUPS');
     fieldSelect(gr, 'Group by', () => S.groupBy, change((v) => { S.groupBy = v; }));
+    fieldSelect(gr, 'Colour by', () => S.colourBy, change((v) => { S.colourBy = v; }), { none: 'Same as group' });
     selectInput(gr, '↳ Layout', [['graph', 'Graph'], ['spheres', 'Spheres'], ['clusters', 'Clusters']], () => S.layout, change((v) => { S.layout = v; if (S.morph < 0.5) S.morph = 1; }));
     toggleInput(gr, 'Split', () => S.split, change((v) => { S.split = v; }));
     selectInput(gr, 'Labels', [['lit', 'What is lit'], ['all', 'All'], ['none', 'None']], () => S.labels, change((v) => { S.labels = v; }, false));
@@ -1725,7 +1765,7 @@ grid.id = gid;
     toggleInput(gr, 'Legend', () => !S.legendCollapsed, (v) => { S.legendCollapsed = !v; save(); renderLegend(); });
     const mo = section(viewPanel, 'MOTION');
     toggleInput(mo, 'Turning', () => S.turning, change((v) => { S.turning = v; }, false));
-    sliderInput(mo, `Speed  ${S.speed}%`, () => S.speed, (v) => { S.speed = v; save(); }, 0, 300, 10);
+    sliderInput(mo, 'Speed', () => S.speed, (v) => { S.speed = v; save(); }, 0, 300, 10);
     // The brain map has an Obsidian command, so its hotkey is set where all other hotkeys are.
     const ct = section(viewPanel, 'CONTROLS'), kr = el('div', 'bm-row', ct);
     el('span', null, kr, 'Brain map hotkey');
@@ -2007,7 +2047,7 @@ grid.id = gid;
     const t = S.table, set = (patch) => change(() => Object.assign(t, patch));
     overlayHead('Table builder');
     const ar = section(overlayEl, 'ARRANGEMENT');
-    sliderInput(ar, 'Anatomy ↔ Layout', () => morph() * 100, change((v) => { setMorph(v / 100); }, false), 0, 100);
+    sliderInput(ar, 'Anatomy ↔ Layout', () => morph() * 100, (v) => { setMorph(v / 100); save(); }, 0, 100, 1, 'morph');
 
     const sh = section(overlayEl, 'SHOW OR HIDE');
     if (t.hidden.length) {
