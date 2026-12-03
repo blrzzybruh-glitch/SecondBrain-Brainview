@@ -640,6 +640,16 @@ function createBrain(root, host) {
   const morph = () => (tableOn() ? S.table.morph : S.morph);
   const setMorph = (v) => { if (tableOn()) S.table.morph = v; else S.morph = v; };
   const pal = () => PALETTES[S.palette] || PALETTES.Default;
+  // Accent: the palette's lead colour. Menus, switches, sliders and the Claude mark use it.
+  const accent = () => pal()[0];
+  function applyAccent() {
+    const a = accent(), [r, g, b] = rgb(a);
+    root.style.setProperty('--bm-accent', a);
+    root.style.setProperty('--bm-accent-soft', `rgba(${r},${g},${b},0.16)`);
+    root.style.setProperty('--bm-accent-line', `rgba(${r},${g},${b},0.4)`);
+    // Text on the accent: dark on light accents, light on dark ones.
+    root.style.setProperty('--bm-on-accent', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#111' : '#fff');
+  }
   const groupKey = () => (tableOn() ? S.table.a : S.groupBy);
   const colourKey = () => (tableOn() ? S.table.colour || S.table.a : S.colourBy && F[S.colourBy] ? S.colourBy : S.groupBy);
   const field = (k) => F[k] || F.folder;
@@ -765,6 +775,7 @@ function createBrain(root, host) {
     if (mapOpen) closeMap(false); // its regions may have changed
     proj = new Float32Array(n * 3);
     labelCache = null; gridDirty = true;
+    applyAccent();
     renderLegend();
     renderBanner();
     renderLogo();
@@ -1562,8 +1573,9 @@ function renderLogo() {
     const rays = 12, pulse = 1 + 0.08 * Math.sin(t * 3);
     c.save();
     c.translate(x, y); c.rotate(t * 0.15);
-    c.shadowColor = 'rgba(217,119,87,0.95)'; c.shadowBlur = 5 * pulse;
-    c.fillStyle = '#d97757';
+    // The mark takes the accent colour (the current data palette's lead colour), like the rest of the interface.
+    c.shadowColor = rgba(accent(), 0.95); c.shadowBlur = 5 * pulse;
+    c.fillStyle = accent();
     for (let k = 0; k < rays; k++) {
       const a = (k / rays) * Math.PI * 2, len = size * pulse * (k % 3 === 0 ? 1 : k % 3 === 1 ? 0.78 : 0.88), wid = size * 0.17;
       c.save(); c.rotate(a);
@@ -1693,9 +1705,16 @@ grid.id = gid;
   function toggleView(force) { viewPanel.classList.toggle('is-open', force ?? !viewPanel.classList.contains('is-open')); renderView(); }
   function section(parent, title) { const s = el('div', 'bm-section', parent); el('div', 'bm-label', s, title); return s; }
   function row(parent, label, input) { const r = el('label', 'bm-row', parent); el('span', null, r, label); r.appendChild(input); return input; }
+  // On/off switches are buttons (role="switch"), not checkboxes: Obsidian restyles every checkbox in the app,
+  // which fought these switches. Clicking the switch or its label flips it.
+  function makeSwitch(on, set) {
+    const c = el('button', 'bm-switch'); c.type = 'button'; c.setAttribute('role', 'switch'); c.setAttribute('aria-checked', String(!!on));
+    c.onclick = (e) => { e.preventDefault(); const v = c.getAttribute('aria-checked') !== 'true'; c.setAttribute('aria-checked', String(v)); set(v); };
+    return c;
+  }
   function toggleInput(parent, label, get, set) {
-    const c = el('input'); c.type = 'checkbox'; c.checked = get();
-    row(parent, label, c).onchange = () => set(c.checked);
+    const r = el('div', 'bm-row', parent), c = makeSwitch(get(), set); el('span', 'bm-switch-label', r, label);
+    r.appendChild(c); c.setAttribute('aria-label', label); r.classList.add('bm-switch-row'); r.onclick = (e) => { if (!c.contains(e.target)) c.click(); };
     return c;
   }
   // Sliders only change state while dragging: rebuilding the panel mid-drag would replace the slider under the pointer.
@@ -1971,9 +1990,9 @@ grid.id = gid;
   }
   function renderTimeline() {
     const head = overlayHead('When you wrote');
-    const hu = el('label', 'bm-row bm-inline', head), cb = el('input', null, hu); cb.type = 'checkbox'; cb.checked = S.hideUnsorted;
-    el('span', null, hu, 'Hide unsorted');
-    cb.onchange = () => { S.hideUnsorted = cb.checked; save(); relayout(); renderOverlay(); };
+    const hu = el('div', 'bm-row bm-inline', head), cb = makeSwitch(S.hideUnsorted, (v) => { S.hideUnsorted = v; save(); relayout(); renderOverlay(); });
+    hu.appendChild(cb); cb.setAttribute('aria-label', 'Hide unsorted');
+    el('span', 'bm-switch-label', hu, 'Hide unsorted').onclick = () => cb.click();
     el('p', 'bm-note', overlayEl, 'What you wrote and when, by area and by what it holds. Choose a mark or drag across a chart to light it in the brain.');
     const ids = [...Array(n).keys()].filter((i) => vis[i] || !S.showNotes);
     if (!ids.length) { el('p', 'bm-note', overlayEl, 'Nothing to count yet.'); return; }

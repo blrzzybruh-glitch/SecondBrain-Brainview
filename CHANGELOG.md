@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- **Switches fixed:** on/off switches are now real switch buttons, so Obsidian's own checkbox styling no longer interferes. Click the switch, its label or anywhere on its row.
+- **Accent colour:** switches, slider knobs, the selected menu item, legend row and palette, active buttons, focus outlines and the Claude mark in the sidebar now take the lead colour of your Data colours palette (Lava is orange, Ocean blue, and so on).
+
 ## 1.0.2
 
 - **New name:** the plugin is now called **SecondBrain/Brainview** (commands show as "SecondBrain/Brainview: …"). Its ID is still `brain-view`, so settings and hotkeys carry over.
