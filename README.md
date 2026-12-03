@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Brain View: your Obsidian vault as a living brain and nervous system" width="100%">
+  <img src="assets/banner.png" alt="SecondBrain/Brainview: your Obsidian vault as a living brain and nervous system" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blrzzybruh-glitch/obsidian-brain-view-Second-Brain?style=flat-square&color=7bdff2&label=release"></a>
-  <a href="https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/total?style=flat-square&color=c77dff"></a>
+  <a href="https://github.com/blrzzybruh-glitch/SecondBrain-Brainview/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/blrzzybruh-glitch/SecondBrain-Brainview?style=flat-square&color=7bdff2&label=release"></a>
+  <a href="https://github.com/blrzzybruh-glitch/SecondBrain-Brainview/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blrzzybruh-glitch/SecondBrain-Brainview/total?style=flat-square&color=c77dff"></a>
   <img alt="Obsidian 1.0+" src="https://img.shields.io/badge/Obsidian-1.0%2B-8b6cef?style=flat-square">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-f7aef8?style=flat-square"></a>
 </p>
 
-# Brain View / Second Brain
+# SecondBrain/Brainview
 
 **See your vault as a living brain.** Every note becomes a glowing particle in a 3D brain and nervous system. Each folder gets its own region, and as a folder grows its notes flow down its own stretch of the spine and out along its nerves. Spin it, zoom into it, double-click a region to fly into that folder, or switch to graphs, layouts and charts of everything you've written.
 
@@ -53,33 +53,33 @@ It runs entirely inside Obsidian: no account, no server and no AI. Your notes ne
 
 ## Installation
 
-> Brain View works on **desktop** Obsidian 1.0 or newer (macOS, Windows, Linux).
+> SecondBrain/Brainview works on **desktop** Obsidian 1.0 or newer (macOS, Windows, Linux).
 
 ### Option 1: Community plugins (once it's listed)
 
 1. Open **Settings → Community plugins** and turn off **Restricted mode** if it's on.
-2. Click **Browse** and search for **Brain View**.
+2. Click **Browse** and search for **SecondBrain/Brainview**.
 3. Click **Install**, then **Enable**.
 
 ### Option 2: BRAT (beta installs and automatic updates)
 
 1. Install and enable **BRAT** (Obsidian42 - BRAT) from Community plugins.
 2. Run the command **BRAT: Add a beta plugin for testing**.
-3. Paste `blrzzybruh-glitch/obsidian-brain-view-Second-Brain` and confirm.
-4. Enable **Brain View** under **Settings → Community plugins**.
+3. Paste `blrzzybruh-glitch/SecondBrain-Brainview` and confirm.
+4. Enable **SecondBrain/Brainview** under **Settings → Community plugins**.
 
 ### Option 3: Manual
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/releases/latest).
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/blrzzybruh-glitch/SecondBrain-Brainview/releases/latest).
 2. In your vault, create the folder `.obsidian/plugins/brain-view/`. The `.obsidian` folder is hidden: on macOS press `Cmd+Shift+.` in Finder to show it, and on Windows turn on **View → Hidden items**.
 3. Put the three files in that folder.
-4. In Obsidian, open **Settings → Community plugins**, click the refresh icon, and turn on **Brain View**.
+4. In Obsidian, open **Settings → Community plugins**, click the refresh icon, and turn on **SecondBrain/Brainview**.
 
 ---
 
 ## Getting started
 
-1. Click the **brain icon** in the left ribbon, or run **Brain View: Open brain** from the command palette (`Cmd/Ctrl+P`).
+1. Click the **brain icon** in the left ribbon, or run **SecondBrain/Brainview: Open brain** from the command palette (`Cmd/Ctrl+P`).
 2. The view opens in a new tab with your vault as a brain and nervous system, slowly turning.
 3. Hover a dot to see the note, and click it for details. Double-click any part of the body to fly into that folder.
 4. Open **View settings** (the sliders button, top right) to change colours, grouping, motion and more.
@@ -111,7 +111,7 @@ The sidebar's **Brain, Navigator, Timeline** and **Table builder** buttons switc
 
 ## Keyboard shortcuts in the view
 
-These work while the Brain View tab has focus. Click anywhere in the view first.
+These work while the SecondBrain/Brainview tab has focus. Click anywhere in the view first.
 
 | Key | What it does |
 |---|---|
@@ -129,23 +129,23 @@ These work while the Brain View tab has focus. Click anywhere in the view first.
 
 ## Commands and hotkeys
 
-Brain View adds three commands. **None has a hotkey by default**, so it never clashes with your setup, and you can give each one any key you like.
+SecondBrain/Brainview adds three commands. **None has a hotkey by default**, so it never clashes with your setup, and you can give each one any key you like.
 
 | Command | What it does |
 |---|---|
-| **Brain View: Open brain** | Opens the Brain View tab, or switches to it |
-| **Brain View: Search the brain** | Opens the view and puts the cursor in its search box |
-| **Brain View: Toggle brain map** | Opens or closes the brain map, from anywhere in Obsidian |
+| **SecondBrain/Brainview: Open brain** | Opens the SecondBrain/Brainview tab, or switches to it |
+| **SecondBrain/Brainview: Search the brain** | Opens the view and puts the cursor in its search box |
+| **SecondBrain/Brainview: Toggle brain map** | Opens or closes the brain map, from anywhere in Obsidian |
 
 ### Setting your own hotkeys
 
 1. Open **Settings → Hotkeys**.
-2. Type **Brain View** in the search box to filter the list to these three commands.
+2. Type **SecondBrain/Brainview** in the search box to filter the list to these three commands.
 3. Click the **⊕** (plus) next to a command.
 4. Press the key combination you want, e.g. `Cmd+Shift+B` for the brain map.
 5. Done. It saves straight away. If Obsidian shows a red conflict warning, the keys are already used by another command: pick another combination, or remove the other one.
 
-**Shortcut:** in Brain View, open **View settings → Controls → Set in Hotkeys**. It opens the Hotkeys page already filtered to Brain View.
+**Shortcut:** in SecondBrain/Brainview, open **View settings → Controls → Set in Hotkeys**. It opens the Hotkeys page already filtered to SecondBrain/Brainview.
 
 **Suggested hotkeys.** Obsidian warns you if one is already taken in your setup:
 
@@ -178,7 +178,7 @@ Open **View settings** with the sliders button in the top right of the view. You
 | | Hide unsorted | Hides notes that have no value for the grouping |
 | | Legend | Shows or collapses the legend (you can also click its title) |
 | **Motion** | Turning, Speed | Auto-rotation and how fast it turns |
-| **Controls** | Brain map hotkey | Opens Obsidian's Hotkeys page filtered to Brain View |
+| **Controls** | Brain map hotkey | Opens Obsidian's Hotkeys page filtered to SecondBrain/Brainview |
 | **Drawn** | Links, Brain outline, Point size | What's drawn and how big |
 | **Footer** | Fewer / More options, Walkthrough, Show a demo brain, Reset | A guided tour, a 3,000-note sample vault, and back to defaults |
 
@@ -203,7 +203,7 @@ Open **View settings** with the sliders button in the top right of the view. You
 
 ## Privacy
 
-- Brain View **makes no network requests**: no analytics, no telemetry, no AI calls.
+- SecondBrain/Brainview **makes no network requests**: no analytics, no telemetry, no AI calls.
 - It only **reads** your notes, through Obsidian's own API, to draw them. It never changes them.
 - The only file it writes is its own settings file, `.obsidian/plugins/brain-view/data.json`.
 
@@ -221,10 +221,10 @@ Check **Settings → Hotkeys** for a red conflict warning on that key, and pick 
 Notes without a `date:` field use their file's creation date. If you imported many notes at once, they share a date. Add `date: 2025-03-14` to a note's frontmatter to place it correctly.
 
 **It's slow on a huge vault.**
-Turn off **Links** or **Turning** in View settings. Above 5,000 notes Brain View already draws a lighter body, and above 20,000 links it draws a fixed sample.
+Turn off **Links** or **Turning** in View settings. Above 5,000 notes SecondBrain/Brainview already draws a lighter body, and above 20,000 links it draws a fixed sample.
 
 **Something else?**
-[Open an issue](https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain/issues) with your Obsidian version and what you saw.
+[Open an issue](https://github.com/blrzzybruh-glitch/SecondBrain-Brainview/issues) with your Obsidian version and what you saw.
 
 ---
 
@@ -243,7 +243,7 @@ There's no build step: `main.js` is the plugin.
 ## Credits
 
 - The sidebar art traces the hands from Michelangelo's *The Creation of Adam* (Sistine Chapel, c. 1512), which is in the public domain, drawn in text characters.
-- The starburst between the fingertips is a tribute to Claude. **Brain View is an independent project and is not affiliated with or endorsed by Anthropic or Obsidian.**
+- The starburst between the fingertips is a tribute to Claude. **SecondBrain/Brainview is an independent project and is not affiliated with or endorsed by Anthropic or Obsidian.**
 
 ## Licence
 

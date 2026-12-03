@@ -1770,7 +1770,7 @@ grid.id = gid;
     const ct = section(viewPanel, 'CONTROLS'), kr = el('div', 'bm-row', ct);
     el('span', null, kr, 'Brain map hotkey');
     if (host.openHotkeys) btn(kr, 'Set in Hotkeys', () => host.openHotkeys(), 'bm-small');
-    el('div', 'bm-note', ct, 'Settings → Hotkeys → "Brain View: Toggle brain map". The map button above the brain opens it too.');
+    el('div', 'bm-note', ct, 'Settings → Hotkeys → "SecondBrain/Brainview: Toggle brain map". The map button above the brain opens it too.');
     if (!S.fewer) {
       const dr = section(viewPanel, 'DRAWN');
       toggleInput(dr, 'Links', () => S.links, change((v) => { S.links = v; }, false));
@@ -2284,8 +2284,8 @@ class BrainView extends ItemView {
         try {
           app.setting.open(); app.setting.openTabById('hotkeys');
           const tab = app.setting.activeTab;
-          if (tab && tab.searchComponent) { tab.searchComponent.setValue('Brain View'); if (tab.updateHotkeyVisibility) tab.updateHotkeyVisibility(); }
-        } catch (e) { new obsidian.Notice('Open Settings → Hotkeys and search for "Brain View".'); }
+          if (tab && tab.searchComponent) { tab.searchComponent.setValue('SecondBrain/Brainview'); if (tab.updateHotkeyVisibility) tab.updateHotkeyVisibility(); }
+        } catch (e) { new obsidian.Notice('Open Settings → Hotkeys and search for "SecondBrain/Brainview".'); }
       },
       renderMarkdown: (md, el, path) => {
         el.replaceChildren();

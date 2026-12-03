@@ -5,7 +5,7 @@ This file is for you, the author. You can delete it; nothing depends on it.
 ## Done
 
 - ✅ **Username:** `blrzzybruh-glitch` is filled in to `README.md`, `manifest.json` and `LICENSE`.
-- ✅ **Repository:** **https://github.com/blrzzybruh-glitch/obsidian-brain-view-Second-Brain** has been created as public, and the code is pushed.
+- ✅ **Repository:** **https://github.com/blrzzybruh-glitch/SecondBrain-Brainview** has been created as public, and the code is pushed.
 - ✅ **Release:** `1.0.0` is published, with `main.js`, `manifest.json` and `styles.css` attached, so BRAT and manual installs work.
 
 ## Releasing an update
@@ -15,7 +15,7 @@ This file is for you, the author. You can delete it; nothing depends on it.
 3. Commit and push, then create the release. Run these one at a time:
 
 ```bash
-cd ~/Documents/obsidian-brain-view && git add -A && git commit -m "Brain View 1.0.1" && git push
+cd ~/Documents/obsidian-brain-view && git add -A && git commit -m "SecondBrain/Brainview 1.0.1" && git push
 ```
 
 ```bash
@@ -36,10 +36,10 @@ On GitHub, open the repository's **Settings → General → Social preview → E
 ```json
 {
   "id": "brain-view",
-  "name": "Brain View",
+  "name": "SecondBrain/Brainview",
   "author": "blrzzybruh-glitch",
   "description": "Explore your vault as a 3D brain and nervous system. Every note is a glowing particle and every folder a region you can fly to.",
-  "repo": "blrzzybruh-glitch/obsidian-brain-view-Second-Brain"
+  "repo": "blrzzybruh-glitch/SecondBrain-Brainview"
 }
 ```
 

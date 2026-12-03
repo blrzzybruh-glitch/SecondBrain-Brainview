@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- **New name:** the plugin is now called **SecondBrain/Brainview** (commands show as "SecondBrain/Brainview: …"). Its ID is still `brain-view`, so settings and hotkeys carry over.
+
 ## 1.0.1
 
 - **Colour by:** a new View setting colours notes by any field (status, timeframe, court, year, or any property used by 5 or more notes) while they stay in their folder's part of the brain. Dates and numbers get a low-to-high gradient, shown as one bar in the legend. Hovering a note shows its value.
