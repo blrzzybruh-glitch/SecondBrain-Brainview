@@ -67,5 +67,17 @@ for (const G of [2, 10, 40]) {
 }
 const one = T.placeAnatomy([{ key: 'Only', ids: [0, 1, 2] }], 3, body.nerves, false);
 check(one.sections.length === 1 && [...one.anat].every(Number.isFinite), 'a vault with one folder still places every note');
+// New settings and the disperse toggle.
+check(T.DEFAULTS.palette === 'Neural' && T.PALETTES.Neural.length === 7 && T.DEFAULTS.sidebarArt === 'network', 'defaults: Neural palette and Network sidebar art');
+check(body.pf.length === body.pts.length / 5 && body.pts.length / 5 >= 3000 && body.pts.length / 5 <= 4500 && body.hot.length > 0 && body.sr.length > 0 && body.nerves.length <= 30, 'body: a sparse 3,000-4,500 dots, at most 30 strands, with hotspot points and strand ranges');
+{
+  const root = document.createElement('div'); root.style.cssText = 'position:fixed;left:-9999px;width:800px;height:600px'; document.body.appendChild(root);
+  const S = JSON.parse(JSON.stringify(T.DEFAULTS)), br = window.module.exports.createBrain(root, { settings: S, save() {}, getData: () => T.makeDemo(100), open() {}, read: async () => '', recent: () => [], openHotkeys() {}, renderMarkdown() {} });
+  const b = root.querySelector('.bm-disperse'), g = () => br._debug().dispGoal();
+  check(g() === 0, 'disperse: starts formed');
+  b.click(); check(g() === 1, 'disperse: the button sends the dots into a cloud');
+  b.click(); check(g() === 0, 'disperse: pressing it again reforms them');
+  br.destroy(); root.remove();
+}
 document.getElementById('out').textContent = (fail.length ? fail.concat(['']) : ['ALL PASS', '']).concat(lines).join('\n');
 </script>

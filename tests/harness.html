@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Brainview harness</title><link rel="stylesheet" href="../styles.css">
+<style>html,body{margin:0;height:100%;background:#000;color:#ddd;font:13px system-ui}#root{position:fixed;inset:0}</style></head><body><div id="root"></div>
+<script>
+// Dev harness: runs the real main.js against 600 generated demo notes (no vault data). Serve the repo root and open /tests/harness.html.
+(async () => {
+  const src = await (await fetch('../main.js?' + Date.now())).text();
+  const stub = { Plugin: class {}, ItemView: class {}, Notice: class { constructor(m) { console.log('Notice', m); } }, MarkdownRenderer: { render() {} } };
+  const mod = { exports: {} };
+  const lib = new Function('require', 'module', 'exports', src + '\n;return { DEFAULTS, makeDemo, createBrain };')(() => stub, mod, mod.exports);
+  window.lib = lib;
+  const S = JSON.parse(JSON.stringify(lib.DEFAULTS));
+  window.S = S; window.saves = 0;
+  window.brain = lib.createBrain(document.getElementById('root'), {
+    settings: S, save: () => { window.saves++; }, getData: () => { const d = lib.makeDemo(600); d.notes.forEach((x, i) => { x.fm.year = String(1990 + (i * 7) % 30); if (i % 3) x.fm.result = i % 2 ? 'win' : 'loss'; }); return d; },
+    open: (p) => console.log('open', p), read: async () => '# note', recent: () => [], openHotkeys: () => console.log('hotkeys'),
+    renderMarkdown: (md, el) => { el.textContent = md; },
+  });
+  window.ready = true;
+})().catch((e) => { document.body.textContent = 'ERR ' + e.stack; window.err = e; });
+</script></body></html>

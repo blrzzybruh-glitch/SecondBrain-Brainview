@@ -10,16 +10,17 @@ This file is for you, the author. You can delete it; nothing depends on it.
 
 ## Releasing an update
 
-1. Make your changes, and set the new version (e.g. `1.0.1`) in `manifest.json` and add it to `versions.json`.
+1. Make your changes, and set the new version (e.g. `1.1.0`) in `manifest.json` and add it to `versions.json`.
 2. Add a line to `CHANGELOG.md`.
+   Never commit `data.json` or attach it to a release.
 3. Commit and push, then create the release. Run these one at a time:
 
 ```bash
-cd ~/Documents/obsidian-brain-view && git add -A && git commit -m "SecondBrain/Brainview 1.0.1" && git push
+cd ~/Documents/obsidian-brain-view && git add -A && git commit -m "SecondBrain/Brainview 1.1.0" && git push
 ```
 
 ```bash
-~/.local/bin/gh release create 1.0.1 main.js manifest.json styles.css --title 1.0.1 --notes "What changed"
+~/.local/bin/gh release create 1.1.0 main.js manifest.json styles.css --title 1.1.0 --notes "What changed"
 ```
 
 The release name must match the version in `manifest.json` exactly. Obsidian and BRAT use it to find updates.

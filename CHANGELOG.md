@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- **Universe view:** View → Appearance → Style switches between the brain and a universe where each folder is a glowing, twinkling cloud of notes.
+- **Folder focus:** click a cloud or a sidebar folder to fly into a graph of that folder's notes, with titles and links. "← Whole universe" or Esc goes back.
+- **New sidebar:** icon rows, a Pinned section, and every folder with its colour and note count.
+- **Journal:** a month calendar of your daily notes. Click a day to open its note, or create it (using your Daily notes settings) if there isn't one.
+- **Calendar:** a month grid of the notes you wrote each day.
+- **New skeleton:** opens on the brain with every note inside it; zoom out and the notes flow into a glowing body with a spine, ribs and nerves.
+- **Trackpad:** two fingers pan, pinch zooms towards the cursor, drag rotates. Double-click or Esc resets.
+- **Neural look:** a new default Neural palette (burnt orange, amber, gold, red, coral, pink, with rare green and white sparks). Dots vary in size and brightness, with ambient activity: hotspots, a pulse down a nerve, travelling sparks and gentle breathing. After 15 seconds idle the body drifts apart into a floating cloud and reforms when you move; the Disperse / Reform button does it by hand. Reduced-motion settings turn all of this off.
+- **Palette:** existing installs keep their palette; pick Neural in View → Appearance → Data colours.
+- **Sidebar art:** View → Appearance → Sidebar art switches the animated network (default) and the hands picture. The sidebar is narrower and darker, and a small readout in the corner shows nodes, connections, activity and state.
+- **Collapsible sidebar.**
+- **Record:** the ● Record button saves a video of the view.
+- **Ask Claude:** ask questions about your notes. Needs your own Anthropic API key (View → Claude). When you send a question, it and excerpts of up to 8 matching notes go to Anthropic; each answer lists them.
+- **Fixed:** Table builder Show/hide tick boxes now work.
+
 ## 1.0.3
 
 - **Switches fixed:** on/off switches are now real switch buttons, so Obsidian's own checkbox styling no longer interferes. Click the switch, its label or anywhere on its row.

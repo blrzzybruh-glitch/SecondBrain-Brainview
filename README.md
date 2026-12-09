@@ -13,7 +13,7 @@
 
 **See your vault as a living brain.** Every note becomes a glowing particle in a 3D brain and nervous system. Each folder gets its own region, and as a folder grows its notes flow down its own stretch of the spine and out along its nerves. Spin it, zoom into it, double-click a region to fly into that folder, or switch to graphs, layouts and charts of everything you've written.
 
-It runs entirely inside Obsidian: no account, no server and no AI. Your notes never leave your computer.
+It runs inside Obsidian with no account or server. Your notes stay on your computer unless you use the optional **Ask Claude** (see [Privacy](#privacy)).
 
 ---
 
@@ -41,12 +41,18 @@ It runs entirely inside Obsidian: no account, no server and no AI. Your notes ne
 | 🧠 **Brain and nervous system** | Notes are particles in a rotating 3D brain, spinal cord and nerves. Each top-level folder owns a region; two folders get a hemisphere each. The most-linked notes stay in the brain, and the rest spill down that folder's own stretch of the nervous system. |
 | 🗺️ **Brain map** | A small 3D copy of the body, coloured by folder. Hover a folder to light it up in the main view, and click it to fly there. You can open it with a hotkey from anywhere in Obsidian. |
 | ✈️ **Fly to a folder** | Double-click any part of the body to fly to that folder. Its notes light up and the folder opens in the Navigator. Esc flies you back. |
-| 🔍 **Zoom and pan like a map** | Scroll or pinch zooms toward the pointer (up to 25×) and Shift-drag pans. Folder labels appear as you zoom in. |
+| 🔍 **Zoom and pan like a map** | Pinch or the mouse wheel zooms toward the pointer, and two-finger trackpad scrolling or Shift-drag pans. Zoomed in, every note sits inside the brain; zoom out and they flow into the body. |
 | 🗂️ **Navigator** | A folder tree with counts, recent notes, and searchable, sortable note cards with previews. |
 | 📈 **Timeline** | Activity by month, labels over time, activity by area, and days you wrote. Drag across any chart to light those notes in the brain. |
 | 🧮 **Table builder** | Arrange notes by any two fields in 7 layouts (Grid, Ribbon, Wheel, Spheres, Shells, Clusters, Folders), or answer questions with 9 charts (Stream, Flow, Chord, Clock, Calendar, Returns, Lifelines, Balance, Waves). You can also merge and fold values, save tables, and export CSV or PNG. |
 | 🎨 **Themes** | 6 interface themes (Original, Midnight, Graphite, Pine, Plum, Ember) and 7 data palettes, with a frosted-glass interface. |
-| ⚡ **Fast** | Smooth with 10,000+ notes. It stops redrawing when nothing moves, so it costs nothing while idle. |
+| 🌌 **Universe style** | View → Appearance → **Style** swaps the body for a 3D universe where each folder is a glowing cloud of notes. Click a cloud, or a sidebar folder, to fly into a graph of its notes with their titles. |
+| 📓 **Journal** | A month calendar of your daily notes. Click a day to open its note, or create it from your Daily notes folder, format and template. |
+| 📅 **Calendar** | A month grid showing how many notes you wrote each day. Click a day to list them. |
+| 💬 **Ask Claude** | Ask questions about your notes with your own Anthropic API key. Each answer lists the notes it used. |
+| ⏺️ **Record** | Saves a video of the view. |
+| 📌 **Sidebar** | Pinned notes, every folder with its colour and count, and a button to collapse it to icons. |
+| ⚡ **Light on resources** | Drawing is batched and precomputed. The brain's ambient motion is capped at about 30 frames a second, and it stops when the view is hidden or when your system asks for reduced motion. |
 | ♿ **Accessible** | Everything works from the keyboard, regions are announced to screen readers, and reduced-motion settings are respected. |
 
 ---
@@ -85,7 +91,7 @@ It runs entirely inside Obsidian: no account, no server and no AI. Your notes ne
 4. Open **View settings** (the sliders button, top right) to change colours, grouping, motion and more.
 5. Optional: set a hotkey for the brain map (see [Commands and hotkeys](#commands-and-hotkeys)).
 
-The sidebar's **Brain, Navigator, Timeline** and **Table builder** buttons switch between the main tools.
+The sidebar's **Brain, Navigator, Calendar, Journal, Timeline, Table builder** and **Ask Claude** buttons switch between the main tools. The button at its top collapses it to icons.
 
 ---
 
@@ -95,13 +101,15 @@ The sidebar's **Brain, Navigator, Timeline** and **Table builder** buttons switc
 |---|---|
 | **Drag** | Turns the brain |
 | **Shift + drag**, **right-drag** or **middle-drag** | Pans the view |
-| **Scroll** or **pinch** | Zooms toward the pointer (0.3× to 25×) |
+| **Pinch** or **mouse wheel** | Zooms toward the pointer (0.5× to 25×) |
+| **Two-finger scroll** (trackpad) | Pans the view |
 | **Hover a dot** | Shows the note's name, type, date and folder |
 | **Hover the body** | Highlights that folder's region and shows its note count |
 | **Click a dot** | Opens the note's detail panel, lights the links three hops out, and offers **Focus in the brain** |
 | **⌘ + click** (Mac) or **Ctrl + click** (Windows/Linux) a dot | Opens the note in Obsidian |
 | **Double-click the body** | Flies to that folder, lights its notes and opens it in the Navigator |
-| **Double-click empty space** | Flies back to where you were |
+| **Double-click empty space** | Flies back out of a folder, or resets the view |
+| **Click a Universe cloud** | Flies into that folder's note graph |
 | **Click a legend row** | Lights that group and shows a summary of it |
 | **Drag across a Timeline chart** | Lights the notes from that period |
 
@@ -119,7 +127,7 @@ These work while the SecondBrain/Brainview tab has focus. Click anywhere in the 
 | `Enter` in search | Open the first match's detail panel |
 | `Enter` with a note's detail panel open | Open that note in Obsidian |
 | `0` | Reset the view (angle, zoom and pan) |
-| `Esc` | Close the top-most thing, in this order: brain map → walkthrough → search results → flown-in folder → detail panel → side panel → view settings → selection |
+| `Esc` | Close the top-most thing, in this order: brain map → walkthrough → search results → Universe folder → flown-in folder → detail panel → side panel → view settings → selection |
 | `Enter` on a legend row | Fly to that folder |
 | `←` `→` `↑` `↓` in the brain map | Step between folders; the map turns to face each one |
 | `Enter` in the brain map | Fly to the highlighted folder |
@@ -166,7 +174,9 @@ Open **View settings** with the sliders button in the top right of the view. You
 | Section | Setting | What it does |
 |---|---|---|
 | **Appearance** | Colour theme | Original, Midnight, Graphite, Pine, Plum or Ember |
-| | Data colours | Default, Lava, Ocean, Forest, Aurora, Mono or Sunset |
+| | Data colours | Neural (the default), Default, Lava, Ocean, Forest, Aurora, Mono or Sunset |
+| | Style | **Brain** (the body) or **Universe** (folder clouds) |
+| | Sidebar art | **Network** (a small animated node network, the default) or **Hands** |
 | **Form** | Anatomy ↔ Layout | Slides the notes smoothly from the brain into the chosen layout |
 | | Table builder | Opens the Table builder |
 | | Notes | Shows or hides the note particles |
@@ -178,6 +188,9 @@ Open **View settings** with the sliders button in the top right of the view. You
 | | Hide unsorted | Hides notes that have no value for the grouping |
 | | Legend | Shows or collapses the legend (you can also click its title) |
 | **Motion** | Turning, Speed | Auto-rotation and how fast it turns |
+| | Disperse / Reform | The button at the bottom right lets the dots drift apart into a cloud or pulls them back. This also happens by itself after 15 seconds with no input (never while a panel such as the Journal, Calendar or Navigator is open, or while you are flying to a folder, recording or dragging), and any input reforms the body. Reduced-motion settings turn it off, along with the ambient hotspots, sparks, wobble and breathing. |
+| **Claude** | API key | Your Anthropic key for Ask Claude, stored in `data.json`. **Clear key** removes it. |
+| | Model | Sonnet (default), Haiku (cheapest) or Opus |
 | **Controls** | Brain map hotkey | Opens Obsidian's Hotkeys page filtered to SecondBrain/Brainview |
 | **Drawn** | Links, Brain outline, Point size | What's drawn and how big |
 | **Footer** | Fewer / More options, Walkthrough, Show a demo brain, Reset | A guided tour, a 3,000-note sample vault, and back to defaults |
@@ -203,9 +216,10 @@ Open **View settings** with the sliders button in the top right of the view. You
 
 ## Privacy
 
-- SecondBrain/Brainview **makes no network requests**: no analytics, no telemetry, no AI calls.
-- It only **reads** your notes, through Obsidian's own API, to draw them. It never changes them.
-- The only file it writes is its own settings file, `.obsidian/plugins/brain-view/data.json`.
+- SecondBrain/Brainview **makes no network requests** (no analytics, no telemetry) **except Ask Claude**. Only when you send a question, it sends that question and excerpts of up to 8 matching notes to Anthropic's API using your own key. Each answer lists the notes that were sent.
+- It **reads** your notes through Obsidian's own API to draw them, and never changes or deletes them. The one exception: clicking an empty day in the Journal creates that day's journal note (using your Daily notes folder, format and template).
+- It writes its own settings file, `.obsidian/plugins/brain-view/data.json`, any video you save with Record, and journal notes you create by clicking an empty day in the Journal (plus their folder if it is missing).
+- `data.json` holds your Claude key in plain text, and Obsidian Sync or any other vault sync copies it to your other devices. Don't share or sync it if that matters to you.
 
 ---
 
@@ -236,7 +250,7 @@ There's no build step: `main.js` is the plugin.
 2. Edit `main.js` or `styles.css`, then in Obsidian run **Reload app without saving**.
 3. Run the self-test: start a local web server in the repository folder, e.g. `python3 -m http.server`, and open `http://localhost:8000/tests/selftest.html`. It should say **ALL PASS**.
 
-**Releasing:** set the new version in `manifest.json` and `versions.json`, commit and push. Then, with the [GitHub CLI](https://cli.github.com), create a release named after that exact version number, with the three install files attached: `gh release create 1.0.1 main.js manifest.json styles.css --title 1.0.1 --notes "What changed"`.
+**Releasing:** set the new version in `manifest.json` and `versions.json`, commit and push. Then, with the [GitHub CLI](https://cli.github.com), create a release named after that exact version number, with the three install files attached: `gh release create 1.1.0 main.js manifest.json styles.css --title 1.1.0 --notes "What changed"`.
 
 ---
 

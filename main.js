@@ -7,6 +7,7 @@ const NONE = '(none)';
 
 const THEMES = { Original: '#000000', Midnight: '#060a15', Graphite: '#111214', Pine: '#0a130e', Plum: '#100812', Ember: '#120805' };
 const PALETTES = {
+  Neural: ['#ff8a2a', '#ff3b3b', '#ffc83a', '#ff4fa3', '#ff6f5e', '#5fe36a', '#ffb02e'], // orange, red, gold, pink, coral, green, amber: saturated and distinct per folder
   Default: ['#ff6b6b', '#ffa94d', '#ffd43b', '#8ce99a', '#3bc9db', '#4dabf7', '#9775fa', '#f783ac'],
   Lava: ['#ff6b4a', '#ffb38a', '#e63946', '#ffd6a5', '#f4a261', '#c8553d', '#ff9f80', '#ffe8d6'],
   Ocean: ['#4cc9f0', '#90e0ef', '#4895ef', '#caf0f8', '#3a86ff', '#00b4d8', '#a2d2ff', '#48cae4'],
@@ -23,9 +24,10 @@ const TABLE = {
   answer: '', scale: 'sqrt', smooth: 'ema', window: 90, ownPeak: false, tree: false, morph: 1,
 };
 const DEFAULTS = {
-  theme: 'Original', palette: 'Default', turning: true, speed: 100, links: true, outline: 100, pointSize: 100,
+  theme: 'Original', palette: 'Neural', neuralMigrated: false, sidebarArt: 'network', turning: true, speed: 100, links: true, outline: 100, pointSize: 100,
   morph: 0, showNotes: true, groupBy: 'space', layout: 'graph', split: false, labels: 'lit', hideUnsorted: false,
   order: 'oldest', fewer: false, pinned: [], saved: [], table: TABLE, legendCollapsed: false, colourBy: '',
+  mode: 'brain', sideCollapsed: false, claudeKey: '', claudeModel: 'claude-sonnet-5-5',
 };
 
 const FORMS = [['grid', 'Grid'], ['ribbon', 'Ribbon'], ['wheel', 'Wheel'], ['spheres', 'Spheres'], ['shells', 'Shells'], ['clusters', 'Clusters'], ['folders', 'Folders']];
@@ -57,6 +59,16 @@ const ICONS = {
   reset: '<path d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9"/><path d="M4 4v3h3"/>',
   map: '<path d="M3 5.5l4.5-1.5 5 2 4.5-1.5v11L12.5 17l-5-2L3 16.5z"/><path d="M7.5 4v11M12.5 6v11"/>',
   sliders: '<path d="M4 6h8M15 6h1M4 14h2M9 14h7"/><circle cx="13.5" cy="6" r="1.6"/><circle cx="7.5" cy="14" r="1.6"/>',
+  brain: '<path d="M9.5 4.5H8A2.5 2.5 0 0 0 5.5 7a2.7 2.7 0 0 0-1.2 2.4A2.5 2.5 0 0 0 5.6 12 2.5 2.5 0 0 0 8 15.5h1.5z"/><path d="M10.5 4.5H12A2.5 2.5 0 0 1 14.5 7a2.7 2.7 0 0 1 1.2 2.4A2.5 2.5 0 0 1 14.4 12 2.5 2.5 0 0 1 12 15.5h-1.5z"/>',
+  universe: '<circle cx="10" cy="10" r="2.2"/><ellipse cx="10" cy="10" rx="7.5" ry="3" transform="rotate(-28 10 10)"/><circle cx="15.6" cy="6.2" r="0.9"/>',
+  folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H8l1.5 2h6A1.5 1.5 0 0 1 17 8.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5z"/>',
+  timeline: '<path d="M3 16h14"/><path d="M4 12l4-4 3 3 5-6"/>',
+  table: '<rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><path d="M3.5 9h13M9 9v6.5"/>',
+  ask: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3 3v-3h-.5A1.5 1.5 0 0 1 4 11.5z"/>',
+  send: '<path d="M10 16V5M5.5 9.5L10 5l4.5 4.5"/>',
+  sidebar: '<rect x="3.5" y="4.5" width="13" height="11" rx="2"/><path d="M8 4.5v11"/>',
+  calendar: '<rect x="3.5" y="4.5" width="13" height="12" rx="1.5"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/>',
+  journal: '<path d="M5 3.5h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5z"/><path d="M8 7.5h4M8 10.5h4"/>',
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -102,6 +114,7 @@ function el(tag, cls, parent, text) {
 const clear = (e) => { while (e.firstChild) e.removeChild(e.firstChild); return e; };
 // Turns the plugin's own fixed SVG markup into DOM nodes without innerHTML.
 const svgNode = (inner, attrs) => document.importNode(new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${inner}</svg>`, 'image/svg+xml').documentElement, true);
+const icon = (name, size = 16, w = 1.6) => svgNode(ICONS[name], `viewBox="0 0 20 20" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`);
 function btn(parent, text, onClick, cls) { const b = el('button', 'bm-btn ' + (cls || ''), parent, text); b.type = 'button'; b.onclick = onClick; return b; }
 function download(name, blob) {
   const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -179,7 +192,10 @@ function regionOf(x, y, z) {
 }
 const SPINE_TOP = 1.25, SPINE_BOTTOM = -1.45;
 const spineAt = (t) => [0, SPINE_TOP - t * (SPINE_TOP - SPINE_BOTTOM), 0.07 * Math.sin(t * Math.PI * 2)];
-const WIDTH = [[1.3, 0.05], [0.95, 0.12], [0.75, 0.62], [0.2, 0.5], [-0.4, 0.44], [-1.05, 0.56], [-1.5, 0.15]];
+// Half-width of the torso: narrow neck, shoulders, then a cloak that widens towards the hips.
+const ROLL = 0.35; // about +20 degrees (the head leans to the upper right, the spine runs to the lower left) of screen-space roll for the brain view
+const WIDTH = [[1.3, 0.07], [1.06, 0.1], [0.98, 0.46], [0.5, 0.53], [-0.2, 0.72], [-1.0, 0.95], [-1.3, 0.9], [-1.5, 0.3]];
+const spineR = (t) => 0.09 - 0.03 * t; // the spine column's radius, thicker at the neck
 function widthAt(y) {
   for (let i = 0; i < WIDTH.length - 1; i++) {
     const [y0, w0] = WIDTH[i], [y1, w1] = WIDTH[i + 1];
@@ -188,33 +204,46 @@ function widthAt(y) {
   return 0.05;
 }
 const tOfY = (y) => Math.min(1, Math.max(0, (SPINE_TOP - y) / (SPINE_TOP - SPINE_BOTTOM)));
-const nervePoint = (nv, d) => { const [sx, sy, sz] = spineAt(nv.t); return [sx + nv.side * d * nv.w, sy - nv.droop * d * d, sz + nv.depth * d]; };
-// Decorative body. Each point is x, y, z, brightness, t (its height along the spine, -1 in the brain).
+// A nerve strand, d from 0 (at the spine) to 1 (its tip): it sweeps out to the side, then droops, with a little wobble and curl.
+const nervePoint = (nv, d) => {
+  const [sx, sy, sz] = spineAt(nv.t), e = d * nv.len, out = nv.w * Math.pow(Math.sin(Math.min(1, e) * Math.PI * 0.5), 0.8);
+  return [sx + nv.side * (out - nv.curl * e * e * 0.3) + 0.04 * e * Math.sin(nv.f1 * e * 6 + nv.p1), sy - nv.droop * Math.pow(e, 1.6), sz + nv.depth * e + 0.05 * e * Math.sin(nv.f2 * e * 6 + nv.p2)];
+};
+// Decorative body, about 3,800 sharp dots. Each point is x, y, z, brightness, t (its height along the spine, -1 in the brain).
+// Structure is carried by continuous dotted lines (even spacing, jitter of at most 0.006): a spine curve with 24 bright horizontal rungs, 10 pairs of
+// ribs, a short neck, and 28 nerve strands, 8 of them long cape edges that sweep out and down from the shoulders (more of them, and longer, on the
+// left). The interior stays dark. The strands also place a folder's notes (via nervePoint). Per point: brightness, size factor and drift phase
+// (pf, psz, phs); `sr` lists each strand's dot range, `hot` the points that can flash.
 function buildBody() {
-  const r = rng(42), pts = [], nerves = [];
-  for (let i = 0; i < 2600; i++) pts.push([...brainPoint(r, null, 0, 0.8), 1, -1]);
-  for (let i = 0; i < 1700; i++) {
-    const t = r(), [x, y, z] = spineAt(t);
-    if ((y / 0.075 - Math.floor(y / 0.075)) > 0.65 && r() > 0.25) continue;
-    const a = r() * Math.PI * 2, rad = 0.055 * (1 - 0.35 * t) * Math.sqrt(r());
-    pts.push([x + Math.cos(a) * rad, y, z + Math.sin(a) * rad, 0.9, t]);
+  const r = rng(42), pts = [], nerves = [], sr = [], hot = [], rungIdx = [], add = (x, y, z, b, t) => pts.push([x, y, z, b, t]), jit = () => (r() - 0.5) * 0.012;
+  for (let i = 0; i < 720; i++) { const p = brainPoint(r, null, 0, 0.8); add(BRAIN.cx + (p[0] - BRAIN.cx) * 1.3, BRAIN.cy + (p[1] - BRAIN.cy) * 1.3, p[2] * 1.3, 1, -1); if (i < 30) hot.push(i); }
+  for (let q = 0; q < 40; q++) { const y = 1.28 - (0.3 * q) / 39; add(jit() / 2, y, 0.04 + jit() / 2, 0.7, tOfY(y)); }
+  for (let q = 0; q < 110; q++) { const t = (q + 0.5) / 110, [x, y, z] = spineAt(t); add(x - 0.008, y + jit() / 2, z + jit() / 2, 0.95, t); add(x + 0.008, y + jit() / 2, z + jit() / 2, 0.95, t); } // the spine line, two dots wide
+  for (let k = 0; k < 24; k++) { // the ladder: short horizontal bars, the brightest dots in the body
+    const t = (k + 0.5) / 24, [x, y, z] = spineAt(t), R = spineR(t) * 2.5;
+    hot.push(pts.length);
+    for (let q = 0; q < 10; q++) { rungIdx.push(pts.length); add(x + R * ((q / 9) * 2 - 1), y + jit() / 2, z + jit() / 2, 1, t); }
   }
-  for (let b = 0; b < 140; b++) {
-    const t = 0.1 + 0.88 * r(), side = b % 2 ? 1 : -1;
-    const nv = { t, side, w: widthAt(spineAt(t)[1]) * (0.6 + 0.4 * r()), droop: 0.1 + 0.25 * r(), depth: (r() - 0.5) * 0.5 };
-    nerves.push(nv);
-    for (let k = 0; k < 40; k++) {
-      const d = Math.pow(r(), 0.8), p = nervePoint(nv, d);
-      pts.push([p[0] + gauss(r) * 0.012, p[1] + gauss(r) * 0.012, p[2] + gauss(r) * 0.012, 0.85 * (1 - 0.5 * d), t]);
+  for (let i = 0; i < 10; i++) { // ribs: dotted arcs out to the side, then forwards and slightly down; shorter lower down
+    const t = 0.08 + (0.37 * i) / 9, [, y0, z0] = spineAt(t);
+    for (const side of [-1, 1]) {
+      const A = (0.5 - 0.025 * i) * (0.8 + 0.4 * r()), B = (0.3 - 0.012 * i) * (0.8 + 0.4 * r());
+      for (let q = 0; q < 36; q++) { const u = q / 35; add(side * A * Math.sin(u * 1.2) + jit() / 3, y0 - 0.12 * u + jit() / 3, z0 + B * u * u + jit() / 3, 0.65, t); }
     }
   }
-  for (let i = 0; i < 3000; i++) {
-    const y = SPINE_BOTTOM + r() * (0.95 - SPINE_BOTTOM), w = widthAt(y), a = r() * Math.PI * 2, rad = Math.sqrt(r());
-    pts.push([Math.cos(a) * w * rad, y, Math.sin(a) * w * 0.45 * rad, 0.4, tOfY(y)]);
+  for (let b = 0; b < 28; b++) { // nerve strands: 8 long cape edges from the shoulders (5 left, 3 right), then 20 shorter ones
+    const cape = b < 8, t = cape ? 0.06 + 0.08 * r() : 0.1 + 0.55 * r(), side = cape ? (b < 5 ? -1 : 1) : r() < 0.55 ? -1 : 1;
+    const nv = { t, side, w: cape ? (side < 0 ? 0.9 + 0.5 * r() : 0.55 + 0.3 * r()) : widthAt(spineAt(t)[1]) * (0.9 + 0.6 * r()), droop: cape ? (side < 0 ? 1.1 + 0.5 * r() : 0.7 + 0.3 * r()) : 0.3 + 0.6 * r(), depth: (r() - 0.5) * 0.45, len: 0.8 + 0.2 * r(), curl: 0.5 * r(), f1: 1 + 2 * r(), p1: 6.28 * r(), f2: 1 + 2 * r(), p2: 6.28 * r() };
+    nerves.push(nv);
+    const K = cape ? 70 : 45;
+    sr.push(pts.length, K);
+    for (let k = 0; k < K; k++) { const d = (k + 0.5) / K, p = nervePoint(nv, d); add(p[0] + jit() / 2, p[1] + jit() / 2, p[2] + jit() / 2, 1 - 0.2 * d, t); if (k === K - 1 && b % 3 === 0) hot.push(pts.length - 1); }
   }
-  const flat = new Float32Array(pts.length * 5);
+  const flat = new Float32Array(pts.length * 5), N = pts.length, pf = new Float32Array(N), psz = new Float32Array(N), phs = new Float32Array(N);
   pts.forEach((p, i) => flat.set(p, i * 5));
-  return { pts: flat, nerves };
+  for (let i = 0; i < N; i++) { pf[i] = 0.55 + 0.45 * r(); psz[i] = 0.7 + 0.6 * r(); phs[i] = r() * 6.283; }
+  const rung = new Uint8Array(N); for (const i of rungIdx) { rung[i] = 1; pf[i] = 1; psz[i] = 1.4; } // rungs: the brightest and biggest dots
+  return { pts: flat, nerves, rung, pf, psz, phs, hot: Int32Array.from(hot), sr: Int32Array.from(sr) };
 }
 const GOLD = Math.PI * (3 - Math.sqrt(5));
 function fibDir(i, n) {
@@ -247,10 +276,10 @@ function sectionOfPoint(x, y, z, t, sections) {
 }
 // groups: [{key, ids}] largest first, ids in priority order. The brain holds a budget of notes;
 // each group's overflow runs down its spine band, then out along that band's nerves.
-function placeAnatomy(groups, n, nerves, split) {
+function placeAnatomy(groups, n, nerves, split, all) {
   const sections = makeSections(groups.map((g) => ({ key: g.key, count: g.ids.length })), nerves);
   const anat = new Float32Array(n * 3), sec = new Int16Array(n).fill(-1), tt = new Float32Array(n).fill(-1), part = new Uint8Array(n);
-  const total = groups.reduce((s, g) => s + g.ids.length, 0), budget = Math.round(400 * Math.sqrt(Math.max(1, total / 400)));
+  const total = groups.reduce((s, g) => s + g.ids.length, 0), budget = all ? total : Math.min(Math.round(400 * Math.sqrt(Math.max(1, total / 400))), Math.round(total * 0.5)); // about half stay in the brain (small vaults too), the rest fill the body
   const r = rng(7), spread = split ? 0.28 : 0.55;
   groups.forEach((g, gi) => {
     const s = sections[gi], cap = total <= budget ? g.ids.length : Math.max(1, Math.round((budget * g.ids.length) / total));
@@ -261,17 +290,19 @@ function placeAnatomy(groups, n, nerves, split) {
         // Keep sampling until the point lands in this group's own patch, so patches never overlap.
         let p = null;
         for (let tries = 0; tries < 30 && !p; tries++) { const q = brainPoint(r, s.dir, spread, 0.55); if (sectionOfPoint(q[0], q[1], q[2], -1, sections) === gi) p = q; }
+        if (p) p = [BRAIN.cx + (p[0] - BRAIN.cx) * 1.3, BRAIN.cy + (p[1] - BRAIN.cy) * 1.3, p[2] * 1.3]; // spread wider, with dark gaps between notes
         anat.set(p || [BRAIN.cx + s.dir[0] * BRAIN.rx * 0.8, BRAIN.cy + s.dir[1] * BRAIN.ry * 0.8, s.dir[2] * BRAIN.rz * 0.8], id * 3);
         return;
       }
       const j = k - cap;
       if (j < onSpine) {
-        const t = s.t0 + ((s.t1 - s.t0) * (j + 0.5)) / onSpine, [x, y, z] = spineAt(t), a = r() * Math.PI * 2, rad = 0.05 * Math.sqrt(r());
-        anat.set([x + Math.cos(a) * rad, y, z + Math.sin(a) * rad], id * 3); tt[id] = t; part[id] = 1;
+        // A tube around the spine: golden-angle spacing across the vertebra's width (equal area), a little jitter along its length.
+        const step = (s.t1 - s.t0) / onSpine, t = s.t0 + step * (j + 0.5), [x, y, z] = spineAt(t), R = 0.85 * spineR(t), a = j * GOLD, rad = R * Math.sqrt((j * 0.618) % 1);
+        anat.set([x + Math.cos(a) * rad, y + (r() - 0.5) * step * (SPINE_TOP - SPINE_BOTTOM) * 0.8, z + Math.sin(a) * rad], id * 3); tt[id] = t; part[id] = 1;
         return;
       }
-      const q = j - onSpine, nv = s.nerves[q % s.nerves.length], p = nervePoint(nv, 0.12 + (0.86 * (Math.floor(q / s.nerves.length) + 0.5)) / per);
-      anat.set([p[0] + gauss(r) * 0.01, p[1] + gauss(r) * 0.01, p[2] + gauss(r) * 0.01], id * 3); tt[id] = nv.t; part[id] = 2;
+      const q = j - onSpine, nv = s.nerves[q % s.nerves.length], p = nervePoint(nv, Math.min(0.98, 0.12 + (0.86 * (Math.floor(q / s.nerves.length) + 0.5 + (r() - 0.5) * 0.8)) / per));
+      anat.set([p[0] + gauss(r) * 0.03, p[1] + gauss(r) * 0.03, p[2] + gauss(r) * 0.03], id * 3); tt[id] = nv.t; part[id] = 2; // notes hug their strand
     });
   });
   return { anat, sec, tt, part, sections, budget };
@@ -579,13 +610,17 @@ function createBrain(root, host) {
   // DOM skeleton
   const side = el('aside', 'bm-side', root);
   const main = el('div', 'bm-main', root);
-  const mark = el('div', 'bm-mark', side);
+  const sideHead = el('div', 'bm-side-head', side);
+  const mark = el('div', 'bm-mark', sideHead);
+  const colBtn = btn(sideHead, '', () => toggleSide(), 'bm-icon bm-collapse');
+  colBtn.replaceChildren(icon('sidebar'));
   mark.setAttribute('aria-label', 'second brain');
   const searchWrap = el('div', 'bm-search', side);
   const search = el('input', null, searchWrap); search.placeholder = 'Ask or search'; search.setAttribute('aria-label', 'Search notes');
   el('kbd', null, searchWrap, '⌘K');
   const results = el('div', 'bm-results', searchWrap);
   const nav = el('nav', 'bm-nav', side);
+  const folders = el('div', 'bm-folders', side);
   const sideBottom = el('div', 'bm-side-bottom', side);
   const mini = el('canvas', 'bm-mini', sideBottom);
   mini.setAttribute('role', 'img');
@@ -597,6 +632,10 @@ function createBrain(root, host) {
   const canvas = el('canvas', 'bm-canvas', main);
   const ctx = canvas.getContext('2d');
   const banner = el('div', 'bm-banner', main);
+  const crumb = el('div', 'bm-crumb', main);
+  const stats = el('div', 'bm-stats', main);
+  const dispBtn = btn(main, 'Disperse', () => { if (dispGoal) { hold = false; setGoal(0); lastInput = performance.now(); } else { hold = true; setGoal(1); } wake(); }, 'bm-disperse');
+  dispBtn.title = 'Scatter the brain into a cloud (it reforms when you move)';
   const tools = el('div', 'bm-tools', main);
   const overlayEl = el('div', 'bm-overlay', main);
   const viewPanel = el('div', 'bm-panel bm-view', main);
@@ -607,10 +646,10 @@ function createBrain(root, host) {
   const walk = el('div', 'bm-walk', main);
   const live = el('div', 'bm-live', main); live.setAttribute('aria-live', 'polite');
   const announce = (text) => { live.textContent = text; };
-  const iconBtn = (icon, label, onClick, cls) => {
+  const iconBtn = (name, label, onClick, cls) => {
     const b = btn(tools, '', onClick, 'bm-icon ' + (cls || ''));
     b.setAttribute('aria-label', label); b.title = label;
-    b.replaceChildren(svgNode(ICONS[icon], 'viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"'));
+    b.replaceChildren(icon(name));
     return b;
   };
   iconBtn('minus', 'Zoom out', () => { zoomT = Math.max(0.3, zoomT / 1.3); wake(); });
@@ -618,26 +657,50 @@ function createBrain(root, host) {
   iconBtn('reset', 'Reset view (0)', () => resetView());
   const mapBtn = iconBtn('map', 'Brain map', () => (mapOpen ? closeMap() : openMap()));
   iconBtn('sliders', 'View settings', () => toggleView(), 'bm-view-btn');
+  const rec = btn(tools, '', () => toggleRecord(), 'bm-rec');
+  el('i', 'bm-rec-dot', rec);
+  const recText = el('span', null, rec, 'Record');
 
   // State
   const body = buildBody(), D = body.pts.length / 5, dproj = new Float32Array(D * 3);
+  // Body dots are counting-sorted each frame into (colour, brightness) buckets in preallocated arrays.
+  let dCnt = new Int32Array(1);
+  const dBk = new Uint16Array(D), dOrd = new Int32Array(D), dmix = new Float32Array(D * 5), bcloud = new Float32Array(D * 3);
+  let dustCol = [], lineRgb = [255, 255, 255], hubSty = [], hubN = new Uint8Array(0), hubL = new Float32Array(0), bodyLinks = [];
+  let ncols = [], nci = new Uint16Array(0), nBk = new Int32Array(0), nOrd = new Int32Array(0), nCnt = new Int32Array(1); // note buckets (colour x brightness), reused every frame
+  // Idle dispersion: after ~15 s without input the same dots drift apart into a floating cloud (disp 0 formed .. 1 cloud); input reforms them.
+  let disp = 0, dispGoal = 0, hold = false, lastInput = performance.now(), shown = true, dState = 'formed', lastDraw = 0, realMoveLast = true, interact = true, rehover = false, lastCX = 0, lastCY = 0, nextHs = 0, nextPulse = 0, statT = 0, hsI = 0, hsHist = [];
+  const nStr = body.sr.length / 2, NSP = 150, spS = new Int16Array(NSP), spU = new Float32Array(NSP), spV = new Float32Array(NSP), BG = 300, bgx = new Float32Array(BG), bgy = new Float32Array(BG), bgv = new Float32Array(BG);
+  const hsSlots = [0, 1, 2].map(() => ({ t0: -1e9, idx: 0, green: false, nb: new Int32Array(48), nbc: 0 })), pulse = { s: -1, t0: 0 };
+  let nf = new Float32Array(0), nb = nf, nph = nf, ncloud = nf, nmix = nf;
+  { const r = rng(11); for (let k = 0; k < D; k++) { bcloud[k * 3] = gauss(r) * 0.5; bcloud[k * 3 + 1] = 0.3 + gauss(r) * 0.75; bcloud[k * 3 + 2] = gauss(r) * 0.4; }
+    for (let i = 0; i < NSP; i++) { spS[i] = Math.floor(r() * nStr); spU[i] = r(); spV[i] = 0.15 + 0.3 * r(); }
+    for (let i = 0; i < BG; i++) { bgx[i] = r(); bgy[i] = r(); bgv[i] = 0.004 + 0.012 * r(); } }
   let notes = [], links = [], adj = [], degree = null, fields = [], F = {}, n = 0;
   let anat = null, lay = null, cur = null, vis = null, colour = [], sizes = null, proj = null;
   let legend = [], labels = [], rects = [], segs = [], spokesOn = false, ans = null, hits = [];
   let sel = null, selName = '', focus = -1, lit = [], hover = -1, hoverHit = null, hoverSec = -1;
-  let angle = 0.6, angleT = null, zoom = 1, zoomT = 1, pan = [0, CY], panT = [0, CY], follow = null, flown = null;
+  let pitch = -0.25, angle = 0.9, angleT = null, zoom = 1, zoomT = 1, pan = [0, CY], panT = [0, CY], follow = null, flown = null;
   let drag = null, overlay = '', demo = false, stale = 0;
+  // Universe mode: per-note twinkle phase and glow sprite, cloud centres; fz is the folder being focused (null = whole universe).
+  let lodIn = false, hubs = new Int32Array(0), hoverCloud = -1, uni = { phase: new Float32Array(0), spr: [], cent: [], cols: [], ci: null, b: null, ord: null, cnt: null, t: 0, depth: null, cl: null, cc: null, sf: null, sfKey: '' }, fz = null, recorder = null, recTimer = 0, recT0 = 0;
+  const sprites = new Map(), chat = [];
+  let asking = false;
   let raf = 0, last = performance.now(), dpr = 1, walkStep = -1, detailOf = null;
   // Anatomy sections, per-dust-point section, section colours, the hit-test grid and caches.
   let A = null, dustSec = new Int16Array(D), secRgb = [], secCol = [], secCount = [], grid = null, gridDirty = true, settled = false;
   let labelCache = null, linkKeep = null, colourFn = () => '', cache = {}, legendRamp = false;
-  function wake() { settled = false; if (!raf) raf = requestAnimationFrame(frame); startMini(); }
+  function wake() { settled = false; interact = true; if (!raf) raf = requestAnimationFrame(frame); startMini(); }
+  function setGoal(g) { dispGoal = g; dispBtn.textContent = g ? 'Reform' : 'Disperse'; }
   const navState = { scope: 'everything', query: '', sort: 'newest', limit: 150, collapsed: false, open: new Set() };
   const snippets = new Map();
 
   const tableOn = () => overlay === 'table';
   // Anatomy (0) to layout (1): the Table builder has its own value so it never moves the brain view's.
-  const morph = () => (tableOn() ? S.table.morph : S.morph);
+  const isUni = () => S.mode === 'universe' && !tableOn();
+  // Brain mode opens zoomed in on the head; zooming out past a threshold swaps every note to the full-body layout (the dots ease across).
+  const homeZ = () => (isUni() || tableOn() ? 1 : 3.2), homeP = () => (isUni() || tableOn() ? CY : BRAIN.cy);
+  const morph = () => (tableOn() ? S.table.morph : isUni() ? 1 : S.morph);
   const setMorph = (v) => { if (tableOn()) S.table.morph = v; else S.morph = v; };
   const pal = () => PALETTES[S.palette] || PALETTES.Default;
   // Accent: the palette's lead colour. Menus, switches, sliders and the Claude mark use it.
@@ -667,8 +730,12 @@ function createBrain(root, host) {
     }
     degree = new Uint32Array(n); adj = Array.from({ length: n }, () => []);
     for (const [a, b] of links) { degree[a]++; degree[b]++; adj[a].push(b); adj[b].push(a); }
+    hubs = Int32Array.from([...Array(n).keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 3).filter((i) => degree[i] >= 8)); // the top 3 notes by links, at least 8
+    hubN = Uint8Array.from(hubs, (h) => 12 + Math.min(12, degree[h] - 8)); hubL = Float32Array.from(hubs, (h) => (8 + 4 * Math.sqrt(degree[h])) * 0.6);
     fields = buildFields(notes); F = Object.fromEntries(fields.map((f) => [f.key, f]));
-    cur = null; sel = null; focus = -1; lit = []; stale = 0; cache = {}; flown = null; follow = null;
+    { const r = rng(13); nf = new Float32Array(n); nb = new Float32Array(n); nph = new Float32Array(n); ncloud = new Float32Array(n * 3); nmix = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { nf[i] = 0.6 + r(); nb[i] = 0.4 + 0.6 * r(); nph[i] = r() * 6.283; ncloud[i * 3] = gauss(r) * 0.5; ncloud[i * 3 + 1] = 0.3 + gauss(r) * 0.75; ncloud[i * 3 + 2] = gauss(r) * 0.4; } } // a stable size, brightness and drift phase per note
+    cur = null; sel = null; focus = -1; lit = []; stale = 0; cache = {}; flown = null; follow = null; fz = null; renderCrumb();
     // Huge vaults draw a fixed 30% sample of links (plus any touching the selection or hover).
     linkKeep = null;
     if (links.length > 20000) { const r = rng(3); linkKeep = new Uint8Array(links.length); for (let k = 0; k < links.length; k++) linkKeep[k] = r() < 0.3 ? 1 : 0; }
@@ -691,6 +758,8 @@ function createBrain(root, host) {
       const groups = orderGroups([...Array(n).keys()], (i) => gk.get(notes[i]), 'count', notes);
       for (const g of groups) g.ids.sort((a, b) => degree[b] - degree[a] || notes[b].date - notes[a].date);
       A = placeAnatomy(groups, n, body.nerves, S.split);
+      A.flare = groups.length ? groups[0].ids[0] : -1; // the biggest folder's most-linked note
+      A.head = placeAnatomy(groups, n, body.nerves, S.split, true).anat; // zoomed-in layout: every note inside the brain
       for (let i = 0; i < n; i++) {
         const key = A.sections[A.sec[i]].key;
         notes[i].region = A.part[i] === 0 ? regionOf(anat_(i, 0), anat_(i, 1), anat_(i, 2)) : (A.part[i] === 1 ? 'Spine · ' : 'Nerve · ') + key;
@@ -730,7 +799,8 @@ function createBrain(root, host) {
     else if (tableOn()) {
       ({ labels, rects, segs } = runForm(t.form, ids, notes, kA, kB, { out: lay, aOrder: t.aOrder, bOrder: t.bOrder, scatter: t.scatter, flat, split: S.split, newest: S.order === 'newest', tree: t.tree, subLabels: ids.length < 4000 }));
       spokesOn = t.form === 'clusters';
-    } else if (S.layout === 'graph') {
+    } else if (isUni()) placeUniverse(ids, kA);
+    else if (S.layout === 'graph') {
       // The force graph is the slow step (~0.5 s at 10k notes): reuse it until its inputs change.
       const gkey = S.groupBy + '|' + S.split + '|' + ids.length + '|' + ids[0] + '|' + ids[ids.length - 1] + '|' + links.length;
       if (cache.graphKey === gkey) lay = cache.graph.slice();
@@ -739,7 +809,7 @@ function createBrain(root, host) {
       ({ labels, segs } = runForm(S.layout, ids, notes, kA, null, { out: lay, aOrder: 'count', split: S.split, flat: false, newest: S.order === 'newest' }));
       spokesOn = S.layout === 'clusters';
     }
-    if (!cur || cur.length !== n * 3) cur = anat.slice();
+    if (!cur || cur.length !== n * 3) cur = (lodIn ? A.head : anat).slice();
 
     // Colours and legend from the colour field.
     const ck = tableOn() && !t.colour ? kA : (i) => field(colourKey()).get(notes[i]);
@@ -757,9 +827,15 @@ function createBrain(root, host) {
       for (const id of g.ids) { colour[id] = c; l += degree[id]; }
       return { key: g.key, ids: g.ids, notes: g.ids.length, links: l, color: c };
     });
+    if (isUni()) {
+      uni.spr = colour.map((c) => glowSprite(c));
+      for (const c of uni.cent) c.haze = glowSprite(colour[c.first], true);
+      uni.cols = [...new Set(colour)]; uni.ci = Uint8Array.from(colour, (c) => uni.cols.indexOf(c)); uni.t = 0; uni.b = new Uint16Array(n); uni.ord = new Int32Array(n); uni.cnt = new Int32Array(uni.cols.length * 8 + 1);
+      if (fz) for (let i = 0; i < n; i++) if (!fz.mask[i]) vis[i] = 0;
+    }
     sizes = new Float32Array(n);
     const sm = tableOn() ? t.size : 'links';
-    for (let i = 0; i < n; i++) sizes[i] = sm === 'length' ? Math.min(4, 0.8 + Math.sqrt(notes[i].words) / 14) : sm === 'entries' ? 1.3 : 1.1 + Math.sqrt(degree[i]) * 0.3;
+    for (let i = 0; i < n; i++) sizes[i] = (sm === 'length' ? Math.min(4, 0.8 + Math.sqrt(notes[i].words) / 14) : sm === 'entries' ? 1.3 : Math.min(5, 1 + Math.sqrt(degree[i]) * 0.45)) * nf[i];
     // Charts colour by their series, so the legend follows them.
     if (ans && !ans.series && ans.type !== 'flow') legend = [];
     if (ans && ans.series) legend = ans.series.map((s) => ({ key: s.key, ids: s.ids, notes: s.ids.length, links: s.ids.reduce((a, i) => a + degree[i], 0), color: s.color }));
@@ -772,6 +848,19 @@ function createBrain(root, host) {
       return [0.25, 0.55].map((f) => dust.map((v, k) => Math.round(v * (1 - f) + c[k] * f)));
     });
     secCol = A.sections.map((s, i) => rgb(byKey.get(s.key) || p[i % p.length]));
+    // Body dots take the colour of the folder whose spine band they belong to, in four brightness levels.
+    dustCol = []; // per section, then its rung colour (30% toward gold-white); four brightness levels, never fainter than 0.45
+    for (const c of secCol) for (const m of [c, c.map((v, k) => Math.round(v * 0.7 + [255, 225, 160][k] * 0.3))]) dustCol.push([0.45, 0.6, 0.78, 0.95].map((al) => `rgba(${m.join(',')},${al})`));
+    dCnt = new Int32Array(secCol.length * 8 + 1);
+    lineRgb = rgb(p[0]);
+    { const idx = new Map(); ncols = []; nci = new Uint16Array(n); for (let i = 0; i < n; i++) { let k = idx.get(colour[i]); if (k === undefined) { k = ncols.length; idx.set(colour[i], k); ncols.push(colour[i]); } nci[i] = k; }
+      nBk = new Int32Array(n); nOrd = new Int32Array(n); nCnt = new Int32Array(ncols.length * 6 + 1); }
+    // Fibres: every link between two notes placed in the body (spine or torso), grouped by the colour of its first note; an even sample of at most 3000.
+    { const by = new Map(), want = []; for (let li = 0; li < links.length; li++) if (A.part[links[li][0]] && A.part[links[li][1]]) want.push(li);
+      const stride = Math.max(1, Math.ceil(want.length / 1800));
+      for (let q = 0; q < want.length; q += stride) { const li = want[q], c = colour[links[li][0]]; let a = by.get(c); if (!a) by.set(c, (a = [])); a.push(li); }
+      bodyLinks = [...by].map(([c, idx]) => ({ style: `rgba(${rgb(c).join(',')},0.07)`, idx: Int32Array.from(idx) })); }
+    hubSty = Array.from(hubs, (h) => [`rgba(${rgb(colour[h]).join(',')},0.28)`, `rgba(${rgb(colour[h]).join(',')},0.55)`]); // rays in the folder's colour, fading towards the tip
     if (mapOpen) closeMap(false); // its regions may have changed
     proj = new Float32Array(n * 3);
     labelCache = null; gridDirty = true;
@@ -779,7 +868,85 @@ function createBrain(root, host) {
     renderLegend();
     renderBanner();
     renderLogo();
+    renderFolders();
     wake();
+  }
+
+  // ----- universe: each top-level group is a soft gaussian cloud, clouds sit on a flattened golden-angle spiral -----
+  // A star sprite (bright core, soft glow), or with haze=true a large soft nebula blob tinted by the colour.
+  function glowSprite(hex, haze) {
+    const key = (haze ? 'h' : '') + hex;
+    let c = sprites.get(key);
+    if (!c) {
+      c = el('canvas'); c.width = c.height = haze ? 64 : 32;
+      const h = c.width / 2, g = c.getContext('2d'), gr = g.createRadialGradient(h, h, 0, h, h, h);
+      if (haze) { for (const [o, k] of [[0, 0.6], [0.2, 0.38], [0.45, 0.14], [0.7, 0.04], [1, 0]]) gr.addColorStop(o, rgba(hex, k)); }
+      else { gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.15, rgba(hex, 0.85)); gr.addColorStop(0.45, rgba(hex, 0.22)); gr.addColorStop(1, rgba(hex, 0)); }
+      g.fillStyle = gr; g.fillRect(0, 0, c.width, c.width); sprites.set(key, c);
+    }
+    return c;
+  }
+  // Faint static stars, drawn once per canvas size.
+  function starfield(W, H) {
+    const key = W + 'x' + H;
+    if (uni.sfKey !== key) {
+      const c = uni.sf || (uni.sf = el('canvas')), r = rng(11);
+      c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      for (let i = 0, N = (W * H) / 3500; i < N; i++) {
+        g.fillStyle = `rgba(${r() < 0.3 ? '190,210,255' : '255,255,255'},${(0.06 + 0.3 * r() * r()).toFixed(2)})`;
+        const z = (r() < 0.05 ? 1.7 : 1) * dpr; g.fillRect(r() * W, r() * H, z, z);
+      }
+      uni.sfKey = key;
+    }
+    return uni.sf;
+  }
+  function placeUniverse(ids) {
+    const r = rng(7);
+    if (uni.phase.length !== n) { uni.phase = new Float32Array(n); uni.depth = new Float32Array(n); for (let i = 0; i < n; i++) { uni.phase[i] = r() * 6.283; uni.depth[i] = 0.55 + 0.45 * r(); } }
+    uni.cent = [];
+    if (fz) {
+      // Folder focus: a force graph of this folder's own links, shrunk to fit the view and flattened.
+      forceGraph(lay, fz.ids, notes, links, fz.mask, () => fz.key, false);
+      for (const i of fz.ids) { lay[i * 3] *= 0.65; lay[i * 3 + 1] = CY + (lay[i * 3 + 1] - CY) * 0.65; lay[i * 3 + 2] *= 0.65; }
+      return;
+    }
+    const G = A.sections.length, cnt = new Float32Array(G);
+    for (const i of ids) cnt[A.sec[i]]++;
+    const order = [...Array(G).keys()].filter((k) => cnt[k]).sort((a, b) => cnt[b] - cnt[a]), m = order.length, mx = cnt[order[0]] || 1, byGroup = [];
+    uni.cent = order.map((k, j) => {
+      const rr = Math.sqrt(j / Math.max(1, m - 0.5)), th = j * 2.39996, sig = (0.26 * Math.sqrt(cnt[k] / mx)) / Math.sqrt(1 + m / 8);
+      return (byGroup[k] = { j, first: -1, w: (0.02 + 0.03 * ((j * 7) % 5) / 4) * (j % 2 ? 1 : -1), p: j * 1.7, key: A.sections[k].key, x: 1.3 * rr * Math.cos(th), y: CY + 0.68 * rr * Math.sin(th), z: 0.12 * rr * Math.sin(th * 1.7), sx: sig, sy: sig, count: cnt[k] });
+    });
+    if (!uni.cl || uni.cl.length !== n) uni.cl = new Int16Array(n);
+    uni.cl.fill(-1); uni.cc = new Float32Array(m * 6);
+    for (const i of ids) { const c = byGroup[A.sec[i]]; if (c.first < 0) c.first = i; uni.cl[i] = c.j; lay[i * 3] = c.x + gauss(r) * c.sx; lay[i * 3 + 1] = c.y + gauss(r) * c.sy; lay[i * 3 + 2] = c.z + gauss(r) * c.sx * 0.45; }
+  }
+  // The cloud under a screen point (within about 1.6 sigma), or -1.
+  function cloudAt(mx, my) {
+    let best = -1, bd = 2.5; // squared distance in sigmas, measured from the drifted screen centre drawn this frame
+    uni.cent.forEach((c, k) => { const o = k * 6, sg = c.sx * scale, sh = sg * (0.45 + 0.55 * Math.abs(cosA)), d = ((mx - uni.cc[o + 2]) / sh) ** 2 + ((my - uni.cc[o + 3]) / (sg * (0.45 + 0.55 * Math.abs(cosP)))) ** 2; if (d < bd) { bd = d; best = k; } });
+    return best;
+  }
+  function setMode(v) {
+    angleT = v === 'universe' ? 0 : null;
+    S.mode = v; fz = null; flown = null; follow = null; focus = -1; lit = []; zoomT = homeZ(); panT = [0, homeP()]; lodIn = v !== 'universe'; settled = false; pitch = v === 'universe' ? 0 : -0.25; if (v !== 'universe') angleT = 0.9;
+    renderCrumb(); renderSide();
+  }
+  function renderCrumb() {
+    clear(crumb); crumb.classList.toggle('is-open', !!fz && isUni());
+    if (!fz) return;
+    const back = btn(crumb, '← Whole universe', () => backOut(), 'bm-crumb-back'); back.setAttribute('aria-label', 'Back to the whole universe');
+    el('i', 'bm-dot', crumb).style.background = fz.color;
+    el('span', null, crumb, show(fz.key.split('/').pop()));
+    el('span', 'bm-count', crumb, `${fz.ids.length} ${fz.ids.length === 1 ? 'note' : 'notes'}`);
+  }
+  function enterFocus(key, ids) {
+    const mask = new Uint8Array(n); for (const i of ids) mask[i] = 1;
+    fz = { key, ids, mask, color: colour[ids[0]] || accent(), top: ids.slice().sort((a, b) => degree[b] - degree[a]).slice(0, 400) };
+    zoomT = 1; panT = [0, CY]; follow = null; focus = -1; lit = []; detail.classList.remove('is-open'); detailOf = null;
+    relayout(); renderCrumb();
+    announce(`Opened ${show(key)}, ${ids.length} notes`);
   }
 
   function buildAnswer(ids, kA, kB) {
@@ -822,79 +989,178 @@ function createBrain(root, host) {
     if (typeof mapOpen !== 'undefined' && mapOpen) { placeMap(); drawMap(); }
     wake();
   }
-  let cosA = 1, sinA = 0, scale = 1, cx = 0, cyS = 0, areaL = 0, areaW = 1;
+  let cosA = 1, sinA = 0, cosP = 1, sinP = 0, cosR = 1, sinR = 0, sBase = 1, scale = 1, cx = 0, cyS = 0, areaL = 0, areaW = 1;
   // For the few labels and boxes; the per-dot loops below inline the same maths into typed arrays.
   function project(x, y, z) {
-    const xr = x * cosA + z * sinA, zr = -x * sinA + z * cosA, persp = 3 / (3 - zr);
-    return [cx + (xr - pan[0]) * scale * persp, cyS - (y - pan[1]) * scale * persp, Math.min(1, Math.max(0.25, 0.6 + zr * 0.6))];
+    // Yaw about the vertical axis, then pitch about the horizontal one (about the camera's target), then perspective.
+    const xr = x * cosA + z * sinA, zr = -x * sinA + z * cosA, yr = y - pan[1], yp = yr * cosP - zr * sinP, zp = yr * sinP + zr * cosP, persp = 3 / (3 - zr); // perspective from the yaw depth only, so a pitch tilt never magnifies the lower body
+    const sx = (xr - pan[0]) * scale * persp, sy = -yp * scale * persp; // then a screen-space roll about the view centre (brain mode only)
+    return [cx + sx * cosR - sy * sinR, cyS + sx * sinR + sy * cosR, Math.min(1, Math.max(0.25, 0.6 + zp * 0.6))];
   }
   function projectInto(src, stride, count, out) {
     const p0 = pan[0], p1 = pan[1];
     for (let i = 0, s = 0, o = 0; i < count; i++, s += stride, o += 3) {
-      const x = src[s], z = src[s + 2], xr = x * cosA + z * sinA, zr = -x * sinA + z * cosA, k = (3 / (3 - zr)) * scale, d = 0.6 + zr * 0.6;
-      out[o] = cx + (xr - p0) * k; out[o + 1] = cyS - (src[s + 1] - p1) * k; out[o + 2] = d < 0.25 ? 0.25 : d > 1 ? 1 : d;
+      const x = src[s], z = src[s + 2], xr = x * cosA + z * sinA, zr = -x * sinA + z * cosA, yr = src[s + 1] - p1, yp = yr * cosP - zr * sinP, zp = yr * sinP + zr * cosP, k = (3 / (3 - zr)) * scale, d = 0.6 + zp * 0.6;
+      const sx = (xr - p0) * k, sy = -yp * k;
+      out[o] = cx + sx * cosR - sy * sinR; out[o + 1] = cyS + sx * sinR + sy * cosR; out[o + 2] = d < 0.25 ? 0.25 : d > 1 ? 1 : d;
     }
   }
   function flatNow() { return tableOn() && (S.table.dim === '2d' || FLAT.has(S.table.form)) && morph() > 0.5; }
 
+  // Small readout in the corner: nodes, connections, activity and the dispersion state.
+  function updateStats(now) {
+    while (hsHist.length && hsHist[0] < now - 60000) hsHist.shift();
+    stats.textContent = `nodes ${n.toLocaleString()}\nlinks ${links.length.toLocaleString()}\nactivity ${hsHist.length} flashes/min\nstate ${dState}`;
+  }
+  // Ambient activity on the body dots: hotspots that flash and fade, a pulse down a strand, and travelling sparks. Capped: 3 hotspots of at most 48 dots, 150 sparks.
+  function drawActivity(now, dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    const bp = body.pts, sr = body.sr, w1 = 2 * dpr;
+    if (now > nextHs) { // a random junction or brain point lights up, its neighbours within a small radius brighten
+      nextHs = now + 1000 + Math.random() * 2000;
+      const sl = hsSlots[hsI++ % 3], c = body.hot[Math.floor(Math.random() * body.hot.length)];
+      sl.t0 = now; sl.idx = c; sl.green = Math.random() < 0.15; sl.nbc = 0; hsHist.push(now);
+      for (let k = 0; k < D && sl.nbc < 48; k++) { const dx = bp[k * 5] - bp[c * 5], dy = bp[k * 5 + 1] - bp[c * 5 + 1], dz = bp[k * 5 + 2] - bp[c * 5 + 2]; if (dx * dx + dy * dy + dz * dz < 0.0036) sl.nb[sl.nbc++] = k; }
+    }
+    for (const sl of hsSlots) {
+      const f = 1 - (now - sl.t0) / 1500;
+      if (f <= 0) continue;
+      ctx.fillStyle = sl.green ? `rgba(120,255,170,${0.85 * f})` : `rgba(255,175,215,${0.85 * f})`; ctx.beginPath();
+      for (let q = 0; q < sl.nbc; q++) { const k = sl.nb[q]; ctx.rect(dproj[k * 3] - w1 / 2, dproj[k * 3 + 1] - w1 / 2, w1, w1); }
+      ctx.fill();
+      const rr = 18 * dpr * (1.2 - 0.4 * f); ctx.globalAlpha = 0.7 * f; ctx.drawImage(glowSprite(sl.green ? '#6bff9e' : '#ff8cc8'), dproj[sl.idx * 3] - rr, dproj[sl.idx * 3 + 1] - rr, rr * 2, rr * 2); ctx.globalAlpha = 1;
+    }
+    if (now > nextPulse) { pulse.s = Math.floor(Math.random() * nStr); pulse.t0 = now; nextPulse = now + 3000 + Math.random() * 3000; }
+    const u = (now - pulse.t0) / 1400;
+    if (pulse.s >= 0 && u < 1) { // a pulse runs down one strand from the spine outwards, lighting its dots in sequence
+      const st = sr[pulse.s * 2], K = sr[pulse.s * 2 + 1], head = u * K;
+      ctx.fillStyle = 'rgba(255,215,235,0.8)'; ctx.beginPath();
+      for (let j = Math.max(0, Math.floor(head) - 8); j <= head && j < K; j++) { const k = st + j; ctx.rect(dproj[k * 3] - w1 / 2, dproj[k * 3 + 1] - w1 / 2, w1, w1); }
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,205,230,0.75)'; ctx.beginPath(); // sparks travelling along strands
+    for (let i = 0; i < NSP; i++) {
+      spU[i] += spV[i] * dt;
+      if (spU[i] >= 1) { spU[i] = 0; spS[i] = Math.floor(Math.random() * nStr); spV[i] = 0.15 + 0.3 * Math.random(); }
+      const k = sr[spS[i] * 2] + Math.floor(spU[i] * sr[spS[i] * 2 + 1]);
+      ctx.rect(dproj[k * 3] - dpr * 0.6, dproj[k * 3 + 1] - dpr * 0.6, dpr * 1.2, dpr * 1.2);
+    }
+    ctx.fill();
+  }
   // Draws one frame and asks for another only while something is moving (turning, easing, flying, dragging).
   function frame(now) {
     raf = 0;
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const force = interact; interact = false; // input, resize and wake() always get a frame: neither the cap nor the hidden check may swallow them
+    if (!force && (document.hidden || !shown)) return; // nothing is drawn while the view is hidden; the observers wake it again
+    if (!force && !realMoveLast && !drag && now - lastDraw < 30) { raf = requestAnimationFrame(frame); return; } // ambient motion alone is capped at about 30 fps
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; lastDraw = now;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let moving = false;
+    const U = isUni(), brainLook = !U && !tableOn() && !ans, tt = now / 1000, wasDisp = disp;
+    if (dispBtn.hidden !== (!brainLook || reduce)) dispBtn.hidden = !brainLook || reduce; // brain mode only, and live with reduced motion
+    if (stats.hidden !== !brainLook) stats.hidden = !brainLook;
+    if (brainLook && !reduce) {
+      // Idle dispersal (one time base: performance.now, like lastInput) never happens with an overlay open, a focus, a fly-to, a recording or a drag.
+      if (!hold && !dispGoal && performance.now() - lastInput > 15000 && !overlay && focus < 0 && !flown && !follow && !recorder && !drag) setGoal(1);
+      disp = Math.max(0, Math.min(1, disp + (dispGoal ? dt / 4 : -dt / 1.2)));
+      dState = dispGoal ? (disp >= 1 ? 'cloud' : 'dispersing') : (disp <= 0 ? 'formed' : 'reforming');
+      if (disp > 0 && disp < 1) moving = true;
+      if (wasDisp > 0 && disp === 0) rehover = true;
+    } else { disp = 0; hold = false; if (dispGoal) setGoal(0); dState = 'formed'; }
+    const ease = disp * disp * (3 - 2 * disp);
     if (flatNow()) { if (Math.abs(angle) > 1e-4) { angle *= 0.85; moving = true; } }
     else if (angleT != null) {
       const d = Math.atan2(Math.sin(angleT - angle), Math.cos(angleT - angle));
       angle += d * 0.12; moving = true;
       if (Math.abs(d) < 1e-3) angleT = null;
-    } else if (S.turning && !drag && !reduce && !flown) { angle += dt * 0.25 * S.speed / 100; moving = true; }
+    } else if (S.turning && !U && !drag && !reduce && !flown) { angle += dt * 0.25 * S.speed / 100; moving = true; }
     if (Math.abs(zoomT - zoom) > zoomT * 1e-4) { zoom += (zoomT - zoom) * 0.15; moving = true; } else zoom = zoomT;
     const m = morph();
     // Ease every dot toward its blend of anatomy and layout, so changes stream across; skipped once settled.
+    // Level of detail: zoomed in, notes sit in the brain; zoomed out (or flying to a folder) they take the body layout.
+    const want = U || flown || tableOn() ? false : zoomT > 2.2 ? true : zoomT < 1.6 ? false : lodIn;
+    if (want !== lodIn) { lodIn = want; settled = false; }
     if (!settled) {
+      const tg = lodIn && A.head ? A.head : anat;
       let most = 0;
-      for (let k = 0; k < n * 3; k++) { const d = (anat[k] * (1 - m) + lay[k] * m - cur[k]) * 0.12; cur[k] += d; if (d > most) most = d; else if (-d > most) most = -d; }
+      for (let k = 0; k < n * 3; k++) { const d = (tg[k] * (1 - m) + lay[k] * m - cur[k]) * 0.12; cur[k] += d; if (d > most) most = d; else if (-d > most) most = -d; }
       if (most < 0.0005) settled = true; else moving = true;
       labelCache = null;
     }
     cosA = Math.cos(angle); sinA = Math.sin(angle);
+    const pp = flatNow() || ans ? 0 : pitch; cosP = Math.cos(pp); sinP = Math.sin(pp);
+    const rl = !U && !tableOn() && !ans ? ROLL : 0; cosR = Math.cos(rl); sinR = Math.sin(rl); // the figure leans diagonally in brain mode
     const Wp = canvas.width, Hp = canvas.height;
     // Centre the drawing in the space the open panels leave free.
     const left = overlay && !overlayEl.classList.contains('is-collapsed') ? (overlayEl.offsetWidth + 24) * dpr : 0;
     const right = detail.classList.contains('is-open') ? (detail.offsetWidth + 24) * dpr : viewPanel.classList.contains('is-open') ? (viewPanel.offsetWidth + 24) * dpr : 0;
     const free = Math.max(Wp * 0.3, Wp - left - right);
-    scale = Math.min(free / 1.9, Hp / 4.5) * zoom; cx = left + free / 2; cyS = Hp / 2; areaL = left; areaW = free;
+    scale = (U ? Math.min(free / 4.2, Hp / 2.4) : Math.min(free / 1.9, Hp / 4.5)) * zoom; cx = left + free / 2; cyS = Hp / 2; areaL = left; areaW = free;
+    if (brainLook && !reduce) scale *= 1 + 0.015 * Math.sin(tt * 0.94); // gentle breathing, about 0.15 Hz
+    sBase = scale / (zoom || 1);
     if (follow) { const f = follow(); panT[0] = f[0] * cosA + f[2] * sinA; panT[1] = f[1]; }
     for (let k = 0; k < 2; k++) { const d = panT[k] - pan[k]; if (Math.abs(d) > 1e-4) { pan[k] += d * 0.12; moving = true; } else pan[k] = panT[k]; }
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = THEMES[S.theme] || '#000'; ctx.fillRect(0, 0, Wp, Hp);
-    hits = []; gridDirty = true;
+    if (U) ctx.drawImage(starfield(Wp, Hp), 0, 0);
+    else if (brainLook) { // faint dust drifting across the canvas
+      ctx.fillStyle = 'rgba(255,225,205,0.14)'; ctx.beginPath();
+      for (let i = 0; i < BG; i++) { if (!reduce) { bgy[i] -= bgv[i] * dt; if (bgy[i] < 0) bgy[i] += 1; } ctx.rect(bgx[i] * Wp + (reduce ? 0 : Math.sin(tt * 0.2 + i) * 4 * dpr), bgy[i] * Hp, dpr, dpr); }
+      ctx.fill();
+    }
+    hits.length = 0; gridDirty = true;
     if (ans) { drawAnswer(Wp, Hp); if (moving || drag) raf = requestAnimationFrame(frame); return; }
     ctx.globalCompositeOperation = 'lighter';
-    const p = pal(), line = rgb(p[0]);
+    const line = lineRgb;
 
     // Body dust, tinted by section and batched into 4 brightness levels per section.
-    const outline = (S.outline / 100) * (1 - m), dot = 1.1 * dpr * S.pointSize / 100;
-    projectInto(body.pts, 5, D, dproj);
-    if (outline > 0.01 && secRgb.length) {
-      const thin = n > 5000, buckets = secRgb.map(() => [[], [], [], []]);
-      for (let k = 0; k < D; k++) {
-        if (thin && k % 5 >= 2) { dproj[k * 3 + 2] = -1; continue; } // above 5k notes the notes draw the body, so keep 40% of the dust
-        const s = dustSec[k], a = Math.min(1, body.pts[k * 5 + 3] * dproj[k * 3 + 2] * 0.9 * outline * (s === hoverSec ? 1.7 : 1));
-        if (a > 0.02) buckets[s][Math.min(3, Math.floor(a * 4))].push(dproj[k * 3], dproj[k * 3 + 1]);
-      }
-      buckets.forEach((levels, s) => levels.forEach((b, bi) => {
-        if (!b.length) return;
-        const c = secRgb[s][s === hoverSec ? 1 : 0];
-        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(bi + 0.5) / 4})`;
-        ctx.beginPath();
-        for (let q = 0; q < b.length; q += 2) ctx.rect(b[q], b[q + 1], dot, dot);
-        ctx.fill();
-      }));
+    const outline = (S.outline / 100) * (1 - m), dot = 1.1 * dpr * S.pointSize / 100 * Math.pow(zoom, 0.35);
+    if (!U) {
+      let src = body.pts;
+      if (disp > 0) { const bp = body.pts, cy0 = pan[1] - 0.3; for (let k = 0; k < D; k++) { const o = k * 5, q = k * 3; dmix[o] = bp[o] + (bcloud[q] - bp[o]) * ease; dmix[o + 1] = bp[o + 1] + (bcloud[q + 1] + cy0 - bp[o + 1]) * ease; dmix[o + 2] = bp[o + 2] + (bcloud[q + 2] - bp[o + 2]) * ease; } src = dmix; } // the cloud floats where the camera is looking
+      projectInto(src, 5, D, dproj);
     }
-    projectInto(cur, 3, n, proj);
+    if (outline > 0.01 && secRgb.length) {
+      // Body: dim, sharp round dots; nearer points are a little bigger and brighter, so rotation reads as 3D. Plain alpha, not additive.
+      // Points are counting-sorted into (section, depth/brightness level) buckets in preallocated arrays: one fill per bucket.
+      ctx.globalCompositeOperation = 'source-over';
+      const thin = n > 5000, cnt = dCnt, ord = dOrd, bk = dBk, dsz = 1.0 * dpr * Math.pow(zoom, 0.3) * S.pointSize / 100, B = secCol.length * 8, rg = body.rung, pf = body.pf, psz = body.psz, phs = body.phs, drift = reduce ? 0 : 0.8 * dpr;
+      cnt.fill(0);
+      for (let k = 0; k < D; k++) {
+        if (thin && k % 5 >= 2) { dproj[k * 3 + 2] = -1; bk[k] = 65535; continue; } // above 5k notes the notes draw the body, so keep 40% of the dust
+        if (drift) { dproj[k * 3] += drift * Math.sin(tt * 0.7 + phs[k]); dproj[k * 3 + 1] += drift * Math.cos(tt * 0.6 + phs[k]); } // a tiny wobble with its own phase
+        if (dproj[k * 3] < -8 || dproj[k * 3] > Wp + 8 || dproj[k * 3 + 1] < -8 || dproj[k * 3 + 1] > Hp + 8) { bk[k] = 65535; continue; } // off-screen: not drawn
+        const dd = dproj[k * 3 + 2], a = Math.min(1, body.pts[k * 5 + 3] * pf[k] * dd * (0.4 + 0.6 * dd) * 1.5 * outline * (dustSec[k] === hoverSec ? 1.7 : 1)); // further is dimmer
+        if (a > 0.02) { bk[k] = (dustSec[k] * 2 + rg[k]) * 4 + Math.min(3, Math.floor(a * 4)); cnt[bk[k] + 1]++; } else bk[k] = 65535;
+      }
+      for (let b = 0; b < B; b++) cnt[b + 1] += cnt[b];
+      for (let k = 0; k < D; k++) if (bk[k] !== 65535) ord[cnt[bk[k]]++] = k; // afterwards cnt[b] is the end of bucket b
+      for (let b = 0, from = 0; b < B; b++) {
+        const to = cnt[b]; if (to === from) continue;
+        ctx.fillStyle = dustCol[b >> 2][b & 3]; ctx.beginPath();
+        for (let q = from; q < to; q++) { const k = ord[q], w = dsz * psz[k]; ctx.rect(dproj[k * 3] - w / 2, dproj[k * 3 + 1] - w / 2, w, w); }
+        ctx.fill();
+        from = to;
+      }
+      ctx.globalCompositeOperation = 'lighter'; // links, rays and the flare are additive
+    }
+    if (disp > 0) { const cy0 = pan[1] - 0.3; for (let k = 0; k < n * 3; k++) nmix[k] = cur[k] + (ncloud[k] + (k % 3 === 1 ? cy0 : 0) - cur[k]) * ease; projectInto(nmix, 3, n, proj); } else projectInto(cur, 3, n, proj);
+    if (brainLook && !reduce) { const A = 0.8 * dpr; for (let i = 0; i < n; i++) { proj[i * 3] += A * Math.sin(tt * 0.7 + nph[i]); proj[i * 3 + 1] += A * Math.cos(tt * 0.6 + nph[i]); } }
+    if (brainLook && !reduce && outline > 0.01) drawActivity(now, dt);
+    if (U && uni.cent.length) {
+      // Each cloud drifts a little and turns slowly about its own centre (screen space, preallocated arrays).
+      const tm = reduce ? 0 : now / 1000, cc = uni.cc, ncl = uni.cent.length, cl = uni.cl;
+      for (let k = 0; k < ncl; k++) {
+        const c = uni.cent[k], o = k * 6, xr = c.x * cosA + c.z * sinA, zr = c.z * cosA - c.x * sinA, yr = c.y - pan[1], yp = yr * cosP - zr * sinP, kz = (3 / (3 - zr)) * scale, a = tm * c.w, bx = cx + (xr - pan[0]) * kz, by = cyS - yp * kz;
+        cc[o] = bx; cc[o + 1] = by; cc[o + 2] = bx + Math.sin(tm * 0.07 + c.p) * 8 * dpr; cc[o + 3] = by + Math.cos(tm * 0.05 + c.p) * 6 * dpr; cc[o + 4] = Math.cos(a); cc[o + 5] = Math.sin(a);
+      }
+      for (let i = 0; i < n; i++) {
+        const k = cl[i]; if (k < 0) continue;
+        const o = k * 6, dx = proj[i * 3] - cc[o], dy = proj[i * 3 + 1] - cc[o + 1];
+        proj[i * 3] = cc[o + 2] + dx * cc[o + 4] - dy * cc[o + 5]; proj[i * 3 + 1] = cc[o + 3] + dx * cc[o + 5] + dy * cc[o + 4];
+      }
+    }
 
     // Table structure: boxes, rings, tree edges, cluster spokes.
     ctx.lineWidth = dpr;
@@ -912,15 +1178,18 @@ function createBrain(root, host) {
       ctx.stroke();
     }
 
-    const showLinks = tableOn() ? S.table.links : S.links;
-    if (showLinks && S.showNotes) {
+    const la = brainLook ? Math.max(0, 1 - disp * 1.3) : 1; // links, fibres and rays fade out as the body disperses
+    ctx.globalAlpha = la;
+    const showLinks = U ? !!fz : tableOn() ? S.table.links : S.links, lstep = U || tableOn() ? 1 : Math.max(1, Math.ceil(links.length / 6000));
+    if (showLinks && S.showNotes && la > 0.02) {
       ctx.lineWidth = 0.6 * dpr;
-      ctx.strokeStyle = `rgba(${line[0]},${line[1]},${line[2]},${n > 3000 ? 0.05 : 0.12})`;
+      ctx.strokeStyle = `rgba(${line[0]},${line[1]},${line[2]},${U ? 0.2 : (n > 3000 ? 0.02 : 0.035) * (lodIn ? 1 : 0.6)})`;
       ctx.beginPath();
       for (let li = 0; li < links.length; li++) {
         const a = links[li][0], b = links[li][1];
         if (!vis[a] || !vis[b]) continue;
         if (linkKeep && !linkKeep[li] && !(sel && (sel[a] || sel[b])) && a !== hover && b !== hover) continue;
+        if (lstep > 1 && li % lstep && !(sel && (sel[a] || sel[b])) && a !== hover && b !== hover) continue; // big link counts: draw an even sample
         ctx.moveTo(proj[a * 3], proj[a * 3 + 1]); ctx.lineTo(proj[b * 3], proj[b * 3 + 1]);
       }
       ctx.stroke();
@@ -934,38 +1203,146 @@ function createBrain(root, host) {
       }
     }
 
-    // Notes are batched by colour and brightness; small vaults also get a soft glow. Dots grow a little with zoom.
-    const glow = n <= 2500, ps = dpr * S.pointSize / 100 * Math.pow(zoom, 0.35), groups = new Map();
-    for (let i = 0; i < n; i++) {
-      if (!vis[i]) continue;
-      const a = proj[i * 3 + 2] * (sel && !sel[i] ? 0.12 : 1), lvl = Math.min(5, Math.floor(a * 6)), key = colour[i] + '|' + lvl;
-      let g = groups.get(key); if (!g) groups.set(key, (g = { c: colour[i], a: (lvl + 0.5) / 6, ids: [] }));
-      g.ids.push(i);
+    // Fibres: thin coloured lines between body notes run lengthwise along the spine and torso (zoomed out only; the head view has its own rays).
+    if (!U && !tableOn() && !lodIn && S.links && S.showNotes && bodyLinks.length && la > 0.02) {
+      ctx.lineWidth = 0.9 * dpr;
+      for (const g of bodyLinks) {
+        ctx.strokeStyle = g.style; ctx.beginPath();
+        for (let q = 0; q < g.idx.length; q++) {
+          const l = links[g.idx[q]], a = l[0], b = l[1];
+          if (vis[a] && vis[b]) { ctx.moveTo(proj[a * 3], proj[a * 3 + 1]); ctx.lineTo(proj[b * 3], proj[b * 3 + 1]); }
+        }
+        ctx.stroke();
+      }
     }
-    for (const g of groups.values()) {
-      ctx.fillStyle = g.c;
-      if (glow) {
-        ctx.globalAlpha = 0.18 * g.a; ctx.beginPath();
-        for (const i of g.ids) { const s = sizes[i] * ps * 2.2; ctx.moveTo(proj[i * 3] + s, proj[i * 3 + 1]); ctx.arc(proj[i * 3], proj[i * 3 + 1], s, 0, Math.PI * 2); }
-        ctx.fill();
+    // Starbursts: each hub (the top 2% of notes by links) draws 12 to 24 short rays in its folder's colour, longer with more links, and a pink-white core.
+    if (!U && !tableOn() && S.showNotes && hubs.length && hubSty.length && la > 0.02) {
+      const zs = Math.pow(zoom, 0.3) * dpr;
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.lineWidth = 0.6 * dpr;
+        for (let q = 0; q < hubs.length; q++) {
+          const h = hubs[q]; if (!vis[h] || (sel && !sel[h])) continue;
+          const x0 = proj[h * 3], y0 = proj[h * 3 + 1], nr = hubN[q], L = hubL[q] * zs * (pass ? 0.5 : 1);
+          ctx.strokeStyle = hubSty[q][pass]; ctx.beginPath();
+          for (let e = 0; e < nr; e++) { const ang = e * 2.39996 + q, len = L * (0.55 + 0.45 * ((e * 0.618) % 1)); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len); }
+          ctx.stroke();
+        }
       }
-      ctx.globalAlpha = g.a; ctx.beginPath();
-      for (const i of g.ids) {
-        const s = sizes[i] * ps;
-        if (glow) { ctx.moveTo(proj[i * 3] + s, proj[i * 3 + 1]); ctx.arc(proj[i * 3], proj[i * 3 + 1], s, 0, Math.PI * 2); }
-        else ctx.rect(proj[i * 3] - s / 2, proj[i * 3 + 1] - s / 2, s, s);
-      }
+      ctx.fillStyle = 'rgba(255,79,163,0.95)'; ctx.beginPath(); // a pink-magenta centre
+      for (let q = 0; q < hubs.length; q++) { const h = hubs[q]; if (vis[h]) ctx.rect(proj[h * 3] - dpr * 1.3, proj[h * 3 + 1] - dpr * 1.3, dpr * 2.6, dpr * 2.6); }
       ctx.fill();
     }
+
+    ctx.globalAlpha = 1;
+    // Notes are batched by colour and brightness; small vaults also get a soft glow. Dots grow a little with zoom.
+    const glow = n <= 2500, ps = dpr * S.pointSize / 100 * Math.pow(zoom, 0.35) * (U ? 1 : 0.55);
+    ctx.globalCompositeOperation = U ? 'lighter' : 'source-over';
+    if (U) {
+      // Additive glow sprites with a gentle twinkle from each note's own phase; no per-frame allocation.
+      const tt = now / 1000, spr = uni.spr, ph = uni.phase, dep = uni.depth;
+      if (!fz) for (let k = 0; k < uni.cent.length; k++) {
+        const c = uni.cent[k], o = k * 6, rx = c.sx * scale * 3.2 * (0.45 + 0.55 * Math.abs(cosA)), ry = c.sx * scale * 3.2 * (0.45 + 0.55 * Math.abs(cosP));
+        ctx.globalAlpha = 0.11 + 0.03 * Math.sin(tt * 0.3 + c.p); ctx.drawImage(c.haze, uni.cc[o + 2] - rx, uni.cc[o + 3] - ry, rx * 2, ry * 2);
+      }
+      if (n <= 4000) {
+        for (let i = 0; i < n; i++) {
+          if (!vis[i]) continue;
+          const f = Math.sin(tt * 1.4 + ph[i]), s = sizes[i] * ps * (3.4 + 0.6 * f) * (0.6 + 0.4 * dep[i]);
+          ctx.globalAlpha = (0.65 + 0.25 * f) * (0.5 + 0.5 * dep[i]) * (sel && !sel[i] ? 0.15 : 1);
+          ctx.drawImage(spr[i], proj[i * 3] - s, proj[i * 3 + 1] - s, s * 2, s * 2);
+        }
+      } else {
+        // Big vaults: per-sprite draws are too slow, so stars are batched by colour and one of eight twinkle levels, each with a faint halo.
+        // Notes are counting-sorted into those buckets about 15 times a second (twinkle needs no more); drawing reads the buckets.
+        const K = uni.cols.length * 8, cnt = uni.cnt, bk = uni.b, ord = uni.ord;
+        if (now - uni.t > 66) {
+          uni.t = now; cnt.fill(0);
+          for (let i = 0; i < n; i++) {
+            if (!vis[i]) { bk[i] = 65535; continue; }
+            bk[i] = uni.ci[i] * 8 + (sel && !sel[i] ? 0 : Math.floor((0.5 + 0.5 * Math.sin(tt * 1.4 + ph[i])) * dep[i] * 7.99)); cnt[bk[i] + 1]++;
+          }
+          for (let k = 0; k < K; k++) cnt[k + 1] += cnt[k];
+          for (let i = 0; i < n; i++) if (bk[i] !== 65535) ord[cnt[bk[i]]++] = i; // afterwards cnt[k] is the end of bucket k
+        }
+        const core = 2 * ps, halo = 5 * ps;
+        for (let k = 0, from = 0; k < K; k++) {
+          const to = cnt[k]; if (to === from) continue;
+          ctx.fillStyle = uni.cols[k >> 3];
+          for (let pass = 0; pass < 2; pass++) {
+            const w = pass ? core : halo, l = k & 7;
+            ctx.globalAlpha = pass ? 0.12 + 0.06 * l : 0.015 + 0.01 * l; ctx.beginPath();
+            for (let q = from; q < to; q++) { const i = ord[q]; ctx.rect(proj[i * 3] - w / 2, proj[i * 3 + 1] - w / 2, w, w); }
+            ctx.fill();
+          }
+          from = to;
+        }
+      }
+      if (!reduce || recorder) moving = true;
+    }
+    if (!U) {
+      // Notes are counting-sorted into (colour, brightness) buckets in preallocated arrays (off-screen ones skipped): one fill per bucket.
+      const K6 = ncols.length * 6, cnt = nCnt, bk = nBk, ord = nOrd;
+      cnt.fill(0);
+      for (let i = 0; i < n; i++) {
+        const x = proj[i * 3], y = proj[i * 3 + 1];
+        if (!vis[i] || x < -20 || x > Wp + 20 || y < -20 || y > Hp + 20) { bk[i] = -1; continue; }
+        const a = proj[i * 3 + 2] * (0.5 + 0.5 * nb[i]) * (sel && !sel[i] ? 0.12 : 1);
+        bk[i] = nci[i] * 6 + Math.min(5, Math.floor(a * 6)); cnt[bk[i] + 1]++;
+      }
+      for (let b = 0; b < K6; b++) cnt[b + 1] += cnt[b];
+      for (let i = 0; i < n; i++) if (bk[i] >= 0) ord[cnt[bk[i]]++] = i; // afterwards cnt[b] is the end of bucket b
+      for (let b = 0, from = 0; b < K6; b++) {
+        const to = cnt[b]; if (to === from) continue;
+        const ga = (((b % 6) + 0.5) / 6) * 0.85;
+        ctx.fillStyle = ncols[(b / 6) | 0];
+        if (glow) {
+          ctx.globalAlpha = 0.08 * ga; ctx.beginPath();
+          for (let q = from; q < to; q++) { const i = ord[q], s = sizes[i] * ps * 2.2; ctx.moveTo(proj[i * 3] + s, proj[i * 3 + 1]); ctx.arc(proj[i * 3], proj[i * 3 + 1], s, 0, Math.PI * 2); }
+          ctx.fill();
+        }
+        ctx.globalAlpha = ga; ctx.beginPath();
+        for (let q = from; q < to; q++) {
+          const i = ord[q], s = sizes[i] * ps;
+          if (glow) { ctx.moveTo(proj[i * 3] + s, proj[i * 3 + 1]); ctx.arc(proj[i * 3], proj[i * 3 + 1], s, 0, Math.PI * 2); }
+          else ctx.rect(proj[i * 3] - s / 2, proj[i * 3 + 1] - s / 2, s, s);
+        }
+        ctx.fill();
+        from = to;
+      }
+    }
     // Hovered and focused notes drawn on top, larger.
-    for (const i of [hover, focus]) {
+    for (let h = 0; h < 2; h++) {
+      const i = h ? focus : hover;
       if (i < 0 || !vis[i]) continue;
       ctx.globalAlpha = 1; ctx.fillStyle = colour[i]; ctx.beginPath(); ctx.arc(proj[i * 3], proj[i * 3 + 1], sizes[i] * ps * 2, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    drawLabels();
-    if (moving || drag) raf = requestAnimationFrame(frame);
+    if (U) drawUniLabels(ps); else if (disp < 0.05) drawLabels();
+    if (recorder) moving = true;
+    realMoveLast = moving || !!drag;
+    if (rehover && disp === 0) { rehover = false; if (pointerIn) canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: lastCX, clientY: lastCY, bubbles: true })); } // the body has reformed: find what is under the pointer again
+    if (brainLook && !reduce && now - statT > 500) { statT = now; updateStats(now); }
+    if (moving || drag || (brainLook && !reduce)) raf = requestAnimationFrame(frame); // brain mode keeps its ambient motion going while visible
+  }
+
+  // Universe labels: cloud names in the overview; in a folder, every note's title beside its star.
+  function drawUniLabels(ps) {
+    if (S.labels === 'none') return;
+    ctx.textBaseline = 'middle'; ctx.fillStyle = '#e8ece9';
+    if (fz) {
+      ctx.font = `${10 * dpr}px -apple-system, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.globalAlpha = 0.8;
+      for (const i of fz.ids.length > 400 && zoom < 3 ? fz.top : fz.ids) if (vis[i]) ctx.fillText(notes[i].name, proj[i * 3] + ps * 4 + 3 * dpr, proj[i * 3 + 1]);
+    } else {
+      ctx.textAlign = 'center';
+      uni.cent.slice(0, 40).forEach((c, k) => {
+        const x = uni.cc[k * 6 + 2], y = uni.cc[k * 6 + 3], hot = k === hoverCloud;
+        ctx.font = `${hot ? 600 : 400} ${12 * dpr}px -apple-system, system-ui, sans-serif`; ctx.globalAlpha = hot ? 1 : 0.8;
+        ctx.fillText(show(c.key.split('/').pop()), x, y);
+        ctx.font = `${10 * dpr}px -apple-system, system-ui, sans-serif`; ctx.globalAlpha = 0.5; ctx.fillText(c.count, x, y + 14 * dpr);
+      });
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
   }
 
   function drawLabels() {
@@ -1205,14 +1582,16 @@ function createBrain(root, host) {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
-      if (drag.pan) { follow = null; panT[0] -= (dx * dpr) / scale; panT[1] += (dy * dpr) / scale; pan[0] = panT[0]; pan[1] = panT[1]; }
-      else if (!flatNow() && !ans) { if (drag.moved) { focus = -1; follow = null; } angle += dx * 0.008; angleT = null; }
+      if (drag.pan) { follow = null; { const ux = dx * cosR + dy * sinR, uy = -dx * sinR + dy * cosR; panT[0] -= (ux * dpr) / scale; panT[1] += (uy * dpr) / (scale * Math.max(0.3, cosP)); } pan[0] = panT[0]; pan[1] = panT[1]; }
+      else if (!flatNow() && !ans) { if (drag.moved) { focus = -1; follow = null; } angle += dx * 0.008; angleT = null; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * 0.006)); }
       drag.x = e.clientX; drag.y = e.clientY; wake();
     }
-    const [mx, my] = at(e), before = hover, beforeSec = hoverSec;
-    lastMx = mx; lastMy = my; pointerIn = true;
+    const [mx, my] = at(e), before = hover, beforeSec = hoverSec, beforeCloud = hoverCloud;
+    lastMx = mx; lastMy = my; lastCX = e.clientX; lastCY = e.clientY; pointerIn = true;
+    if (disp > 0) { hover = -1; hoverHit = null; hoverCloud = -1; hoverSec = -1; tip.style.display = 'none'; if (before !== hover) wake(); return; } // no hover or hit-testing while dispersed or reforming
     hoverHit = hitAt(mx, my);
-    hover = ans || hoverHit ? -1 : nearest(mx, my);
+    hoverCloud = isUni() && !fz && !hoverHit ? cloudAt(mx, my) : -1;
+    hover = ans || hoverHit || (isUni() && !fz) ? -1 : nearest(mx, my);
     if (!mapOpen) hoverSec = hoverHit ? -1 : sectionAt(mx, my);
     if (hoverHit) { showTip(e, hoverHit.text); canvas.style.cursor = 'pointer'; }
     else if (hover >= 0) {
@@ -1220,15 +1599,24 @@ function createBrain(root, host) {
       const cf = !tableOn() && S.colourBy && F[S.colourBy];
       showTip(e, `${nt.name} · ${show(F.kind.get(nt))} · ${fmtDate(nt.date)} · ${F.folder.get(nt)}${cf ? ` · ${cf.label}: ${show(cf.get(nt))}` : ''}`);
       canvas.style.cursor = 'pointer';
+    } else if (hoverCloud >= 0) {
+      const c = uni.cent[hoverCloud];
+      showTip(e, `${show(c.key)} · ${c.count} notes · click to open`); canvas.style.cursor = 'pointer';
     } else if (hoverSec >= 0) {
       showTip(e, `${show(A.sections[hoverSec].key)} · ${secCount[hoverSec]} notes · double-click to open`);
       canvas.style.cursor = 'zoom-in';
     } else { tip.style.display = 'none'; canvas.style.cursor = ans ? 'default' : drag ? 'grabbing' : 'grab'; }
-    if (hover !== before || hoverSec !== beforeSec) wake();
+    if (hover !== before || hoverSec !== beforeSec || hoverCloud !== beforeCloud) wake();
   });
   canvas.addEventListener('pointerup', (e) => {
     if (drag && !drag.moved && !drag.pan) {
-      if (hoverHit && hoverHit.group != null) selectGroup(hoverHit.group, tableOn() ? axisKey : null);
+      if (disp === 0) { // redo the hit-test at the click, so a stale hover never swallows it
+        const [mx, my] = at(e); hoverHit = hitAt(mx, my);
+        hoverCloud = isUni() && !fz && !hoverHit ? cloudAt(mx, my) : -1;
+        hover = ans || hoverHit || (isUni() && !fz) ? -1 : nearest(mx, my);
+      }
+      if (hoverCloud >= 0) { const c = uni.cent[hoverCloud]; openSection(c.key, (i) => anatField().get(notes[i]), anatField().key); }
+      else if (hoverHit && hoverHit.group != null) selectGroup(hoverHit.group, tableOn() ? axisKey : null);
       else if (hoverHit && hoverHit.test) selectWhere(hoverHit.test, hoverHit.text.split(' · ')[0]);
       else if (hover >= 0 && (e.metaKey || e.ctrlKey)) host.open(notes[hover].path);
       else if (hover >= 0) openDetail(hover);
@@ -1238,31 +1626,53 @@ function createBrain(root, host) {
   // Double-click a part of the body to fly to its folder; double-click empty space to fly back.
   canvas.addEventListener('dblclick', (e) => {
     if (ans) return;
+    if (isUni()) { if (hover < 0 && !backOut()) resetPanZoom(); return; }
     const [mx, my] = at(e), s = sectionAt(mx, my);
     if (s >= 0) { openSection(A.sections[s].key, (i) => anatField().get(notes[i]), anatField().key); return; }
     if (morph() >= 0.5) { const i = nearest(mx, my); if (i >= 0) { openSection(colourFn(i), colourFn, tableOn() ? '' : colourKey()); return; } }
-    backOut();
+    if (!backOut()) resetPanZoom();
   });
-  canvas.addEventListener('pointerleave', () => { pointerIn = false; hover = -1; hoverHit = null; hoverSec = -1; tip.style.display = 'none'; wake(); });
+  canvas.addEventListener('pointerleave', () => { pointerIn = false; hover = -1; hoverCloud = -1; hoverHit = null; hoverSec = -1; tip.style.display = 'none'; wake(); });
   // Wheel and trackpad pinch zoom toward the cursor: the point under it stays put.
+  let padUntil = 0;
+  // Pinch (ctrl + wheel) and a notched mouse wheel zoom toward the pointer; a trackpad's two-finger scroll pans.
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const z2 = Math.min(25, Math.max(0.3, zoomT * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))));
-    const [mx, my] = at(e), base = scale / zoom, wx = pan[0] + (mx - cx) / scale, wy = pan[1] - (my - cyS) / scale, s2 = base * z2;
-    zoom = zoomT = z2; follow = null;
-    pan[0] = panT[0] = wx - (mx - cx) / s2; pan[1] = panT[1] = wy + (my - cyS) / s2;
+    // Zoom for pinch (ctrl), line-mode wheels, or a notched mouse wheel (wheelDeltaY a multiple of 120). Any fractional or sideways delta marks a
+    // trackpad for 400 ms, so a flick and its inertia pan instead of zooming.
+    const stamp = performance.now();
+    if (e.deltaX !== 0 || e.deltaX % 1 !== 0 || e.deltaY % 1 !== 0) padUntil = stamp + 400;
+    if (e.ctrlKey || e.deltaMode === 1 || (stamp > padUntil && e.deltaX === 0 && e.wheelDeltaY && e.wheelDeltaY % 120 === 0)) {
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const z2 = Math.min(25, Math.max(0.5, zoomT * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015))));
+      const [mx, my] = at(e), ux = (mx - cx) * cosR + (my - cyS) * sinR, uy = -(mx - cx) * sinR + (my - cyS) * cosR, base = sBase, z1 = zoom, wx = pan[0] + ux / (base * z1), wy = pan[1] - uy / (base * z1 * Math.max(0.3, cosP)), s2 = base * z2; // (ux, uy): the pointer with the roll undone // sBase: scale per unit zoom from the last frame, so several wheel events between frames stay consistent
+      zoom = zoomT = z2; follow = null;
+      pan[0] = panT[0] = Math.max(-4, Math.min(4, wx - ux / s2)); pan[1] = panT[1] = Math.max(CY - 4, Math.min(CY + 4, wy + uy / (s2 * Math.max(0.3, cosP))));
+      if (!isUni() && !tableOn() && !flown) { // in the brain view, zooming also eases the camera between the head (zoomed in) and the body's centre (zoomed out)
+        const ty = CY + (BRAIN.cy - CY) * Math.max(0, Math.min(1, (z2 - 1) / 2.2));
+        pan[0] = panT[0] *= 0.5; pan[1] = panT[1] += (ty - pan[1]) * 0.6;
+      }
+    } else {
+      follow = null;
+      const ux = e.deltaX * cosR + e.deltaY * sinR, uy = -e.deltaX * sinR + e.deltaY * cosR;
+      pan[0] = panT[0] = Math.max(-4, Math.min(4, pan[0] + (ux * dpr) / scale));
+      pan[1] = panT[1] = Math.max(CY - 4, Math.min(CY + 4, pan[1] - (uy * dpr) / (scale * Math.max(0.3, cosP))));
+    }
     wake();
   }, { passive: false });
+  function resetPanZoom() { zoomT = homeZ(); panT = [0, homeP()]; follow = null; wake(); }
 
   function resetView() {
-    angleT = 0.6; zoomT = 1; panT = [0, CY]; follow = null; flown = null; focus = -1;
+    angleT = isUni() ? 0 : 0.9; pitch = isUni() ? 0 : -0.25; zoomT = homeZ(); panT = [0, homeP()]; follow = null; flown = null; focus = -1;
     announce('View reset'); wake();
   }
   // Fly to a group's notes, light them, and open its folder in the Navigator.
   function openSection(key, keyFn, fieldKey) {
+    if (fz && isUni()) { fz = null; relayout(); } // vis is masked to the focused folder; restore it before picking another
     const ids = [];
     for (let i = 0; i < n; i++) if (vis[i] && keyFn(i) === key) ids.push(i);
     if (!ids.length) return;
+    if (isUni()) { enterFocus(key, ids); return; }
     if (!flown) flown = { angle, zoomT, panT: panT.slice(), follow, overlay, scope: navState.scope };
     const m = morph(), c = [0, 0, 0], tp = (i, k) => anat[i * 3 + k] * (1 - m) + lay[i * 3 + k] * m;
     for (const i of ids) for (let k = 0; k < 3; k++) c[k] += tp(i, k) / ids.length;
@@ -1282,6 +1692,7 @@ function createBrain(root, host) {
     wake();
   }
   function backOut() {
+    if (fz) { fz = null; zoomT = 1; panT = [0, CY]; relayout(); renderCrumb(); announce('Back to the whole universe'); return true; }
     if (!flown) return false;
     angleT = flown.angle; zoomT = flown.zoomT; panT = flown.panT; follow = flown.follow;
     navState.scope = flown.scope;
@@ -1469,7 +1880,7 @@ function createBrain(root, host) {
 
   // ----- selection -----
   function setSelection(mask, name) {
-    sel = mask; selName = name;
+    sel = mask; selName = name; uni.t = 0;
     renderChip(); wake();
   }
   function selectWhere(test, name) {
@@ -1493,6 +1904,13 @@ function createBrain(root, host) {
   }
 
   // ----- sidebar -----
+  function applySide() {
+    side.classList.toggle('is-collapsed', !!S.sideCollapsed);
+    const t = S.sideCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    colBtn.title = t; colBtn.setAttribute('aria-label', t); colBtn.setAttribute('aria-expanded', String(!S.sideCollapsed));
+  }
+  function toggleSide() { S.sideCollapsed = !S.sideCollapsed; applySide(); save(); resize(); startMini(); }
+  side.addEventListener('transitionend', (e) => { if (e.target === side && e.propertyName === 'width') { resize(); drawMini(); } });
 // Logo: two hemispheres of dots in the palette's first two colours, next to the wordmark.
 function renderLogo() {
   const p = pal(), dots = [];
@@ -1507,13 +1925,13 @@ function renderLogo() {
 }
   function renderSide() {
     clear(nav);
-    const items = [['brain', 'Brain'], ['navigator', 'Navigator'], ['timeline', 'Timeline'], ['table', 'Table builder']];
-    for (const [k, label] of items) {
-      const b = btn(nav, label, () => setOverlay(k === 'brain' ? '' : k), 'bm-nav-item');
-      if ((overlay || 'brain') === k) b.classList.add('is-on');
+    const items = [['brain', 'Brain', 'brain'], ['navigator', 'Navigator', 'folder'], ['calendar', 'Calendar', 'calendar'], ['journal', 'Journal', 'journal'], ['timeline', 'Timeline', 'timeline'], ['table', 'Table builder', 'table'], ['ask', 'Ask Claude', 'ask']];
+    for (const [k, label, ic] of items) {
+      const b = btn(nav, '', () => setOverlay(k === 'brain' ? '' : k), 'bm-nav-item');
+      b.replaceChildren(icon(ic), el('span', null, null, label));
+      b.title = label; b.setAttribute('aria-label', label);
+      if ((overlay || 'brain') === k) { b.classList.add('is-on'); b.setAttribute('aria-current', 'page'); }
     }
-    const pinned = btn(nav, `Pinned  ${S.pinned.length}`, () => { navState.scope = 'pinned'; setOverlay('navigator'); }, 'bm-nav-item');
-    pinned.classList.toggle('is-dim', !S.pinned.length);
     renderLogo();
     drawMini(); startMini();
     clear(meters);
@@ -1526,8 +1944,28 @@ function renderLogo() {
     }
     drawSpark();
   }
+  // Pinned notes, then the top-level folders with their colour and count; a folder click flies there.
+  function renderFolders() {
+    clear(folders);
+    if (!A) return;
+    el('div', 'bm-sect', folders, 'Pinned');
+    const pinned = S.pinned.map((p) => notes.findIndex((x) => x.path === p)).filter((i) => i >= 0);
+    if (!pinned.length) el('div', 'bm-faint', folders, 'Pin a note to keep it here');
+    for (const i of pinned) { const b = btn(folders, '', () => openDetail(i), 'bm-frow bm-pin'); el('span', 'bm-fname', b, notes[i].name); b.title = notes[i].path; }
+    el('div', 'bm-sect', folders, 'Folders');
+    const cols = new Map(legend.map((g) => [g.key, g.color]));
+    A.sections.slice(0, 80).forEach((sec, k) => {
+      const b = btn(folders, '', () => openSection(sec.key, (i) => anatField().get(notes[i]), anatField().key), 'bm-frow');
+      b.title = show(sec.key);
+      if (fz && fz.key === sec.key) b.classList.add('is-on');
+      el('i', 'bm-dot', b).style.background = cols.get(sec.key) || pal()[k % pal().length];
+      el('span', 'bm-fname', b, show(sec.key).split('/').pop());
+      el('span', 'bm-count', b, String(secCount[k]));
+    });
+  }
   function renderStatus() {
     clear(status);
+    updateStats(performance.now());
     el('div', null, status, demo ? 'Built from a generated sample, no words from your notes.' : `Built from ${n} notes and ${links.length} links.`);
     if (stale) btn(status, `${stale} change${stale > 1 ? 's' : ''}, refresh to show`, () => load(), 'bm-link');
   }
@@ -1591,6 +2029,7 @@ function renderLogo() {
     if (mini.width !== Math.round(full * dpr)) { mini.width = Math.round(full * dpr); mini.height = Math.round(h * k * dpr); mini.style.width = full + 'px'; mini.style.height = h * k + 'px'; }
     const c = mini.getContext('2d'), t = now / 1000, rows = ART_GRID.length, cols = ART_GRID[0].length, cw = w / cols, ch = h / rows;
     c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, w, h);
+    if (S.sidebarArt !== 'hands') { drawNet(c, w, h, t); return; }
     c.font = `${ART_FS * 1.45}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     c.textBaseline = 'top';
     for (let row = 0; row < rows; row++) {
@@ -1609,12 +2048,24 @@ function renderLogo() {
     }
     drawClaudeMark(c, ART_SPARK[0], ART_SPARK[1], 3, t);
   }
+  // Sidebar art 'Network': about 30 coloured nodes with thin links and a slow drift.
+  const NET = (() => { const r = rng(21), pal = PALETTES.Neural, nodes = Array.from({ length: 30 }, () => ({ x: r(), y: r(), p: r() * 6.283, s: 1.2 + 1.6 * r(), c: pal[Math.floor(r() * pal.length)] })), pairs = [];
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) if ((nodes[i].x - nodes[j].x) ** 2 + ((nodes[i].y - nodes[j].y) * 0.5) ** 2 < 0.05) pairs.push([i, j]);
+    return { nodes, pairs }; })();
+  function drawNet(c, w, h, t) {
+    const pos = (nd) => [(nd.x + 0.025 * Math.sin(t * 0.25 + nd.p)) * w, (nd.y + 0.04 * Math.cos(t * 0.2 + nd.p)) * h];
+    c.globalCompositeOperation = 'lighter'; c.lineWidth = 0.5;
+    for (const [i, j] of NET.pairs) { const a = pos(NET.nodes[i]), b = pos(NET.nodes[j]); c.strokeStyle = rgba(NET.nodes[i].c, 0.3); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    for (const nd of NET.nodes) { const a = pos(nd); c.fillStyle = rgba(nd.c, 0.9); c.beginPath(); c.arc(a[0], a[1], nd.s * (1 + 0.15 * Math.sin(t + nd.p)), 0, Math.PI * 2); c.fill(); }
+    c.globalCompositeOperation = 'source-over';
+  }
   // About 12 frames a second while the sidebar is visible; one still frame with reduced motion.
   function miniTick(now) {
     miniRaf = 0;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (now - miniLast > 80) { miniLast = now; drawMini(now); }
-    if (!reduce && mini.isConnected && !document.hidden) miniRaf = requestAnimationFrame(miniTick);
+    if (S.sideCollapsed) return; // the rail is hidden: draw nothing; expanding it restarts the loop
+    if (now - miniLast > (S.sidebarArt === 'hands' ? 80 : 66)) { miniLast = now; drawMini(now); }
+    if (!reduce && mini.isConnected && !document.hidden && shown) miniRaf = requestAnimationFrame(miniTick);
   }
   function startMini() { if (!miniRaf && miniRaf !== -1) miniRaf = requestAnimationFrame(miniTick); }
   function drawSpark() {
@@ -1631,7 +2082,7 @@ function renderLogo() {
   function renderLegend() {
     clear(legendEl);
     const f = ans && ans.seriesField ? ans.seriesField : tableOn() && !S.table.colour ? field(S.table.a) : field(colourKey());
-if (!legend.length) return;
+if (!legend.length || fz) return;
 const gid = (legendEl.id ||= 'bm-legend-' + Math.random().toString(36).slice(2, 8)) + '-grid';
 const title = 'BY ' + f.label.toUpperCase(), areas = `${legend.length} ${legend.length === 1 ? 'area' : 'areas'}`;
 const toggle = btn(legendEl, S.legendCollapsed ? `${title} · ${areas} ▸` : `${title} ▾`, () => {
@@ -1679,6 +2130,27 @@ grid.id = gid;
     }
   }
   function setDemo(on) { demo = on; load(); renderView(); }
+
+  // ----- record: the canvas to a .webm download -----
+  function recLabel() {
+    const t = Math.floor((Date.now() - recT0) / 1000);
+    rec.classList.toggle('is-rec', !!recorder);
+    recText.textContent = recorder ? `Stop ${Math.floor(t / 60)}:${pad(t % 60)}` : 'Record';
+    rec.setAttribute('aria-label', recorder ? 'Stop recording' : 'Record a video of the view');
+  }
+  function toggleRecord() {
+    if (recorder) { recorder.stop(); return; }
+    if (!window.MediaRecorder || !canvas.captureStream) { new obsidian.Notice('Recording is not supported here.'); return; }
+    const type = ['video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)), chunks = [];
+    const r = (recorder = new MediaRecorder(canvas.captureStream(30), type ? { mimeType: type } : undefined));
+    r.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    r.onstop = () => {
+      clearInterval(recTimer); recorder = null; recLabel();
+      if (chunks.length) download(`brain-${ymd(Date.now())}.webm`, new Blob(chunks, { type: 'video/webm' }));
+    };
+    recT0 = Date.now(); r.start(); recLabel(); recTimer = setInterval(recLabel, 500); wake();
+  }
+  recLabel();
 
   // ----- search -----
   function runSearch() {
@@ -1760,6 +2232,8 @@ grid.id = gid;
     const head = el('div', 'bm-head', viewPanel); el('div', 'bm-label', head, 'VIEW'); btn(head, '×', () => toggleView(false), 'bm-x');
     if (!S.fewer) {
       const ap = section(viewPanel, 'APPEARANCE');
+      selectInput(ap, 'Style', [['brain', 'Brain'], ['universe', 'Universe']], () => S.mode, change((v) => setMode(v), true));
+      selectInput(ap, 'Sidebar art', [['network', 'Network'], ['hands', 'Hands']], () => S.sidebarArt, change((v) => { S.sidebarArt = v; drawMini(); }, false));
       selectInput(ap, 'Colour theme', Object.keys(THEMES).map((k) => [k, k]), () => S.theme, change((v) => { S.theme = v; root.dataset.theme = v; }, false));
       const dc = section(viewPanel, 'DATA COLOURS');
       for (const [name, cols] of Object.entries(PALETTES)) {
@@ -1796,17 +2270,25 @@ grid.id = gid;
       sliderInput(dr, 'Brain outline', () => S.outline, (v) => { S.outline = v; save(); }, 0, 200);
       sliderInput(dr, 'Point size', () => S.pointSize, (v) => { S.pointSize = v; save(); }, 20, 300);
     }
+    const cl = section(viewPanel, 'CLAUDE'), key = el('input', 'bm-key');
+    key.type = 'password'; key.autocomplete = 'off'; key.spellcheck = false; key.placeholder = 'sk-ant-…'; key.value = S.claudeKey; key.setAttribute('aria-label', 'Claude API key');
+    row(cl, 'API key', key);
+    key.oninput = () => { S.claudeKey = key.value.trim(); save(); };
+    key.onchange = () => { if (overlay === 'ask') renderOverlay(); };
+    selectInput(cl, 'Model', [['claude-sonnet-5-5', 'Sonnet 5.5'], ['claude-haiku-5-5', 'Haiku 5.5'], ['claude-opus-5-5', 'Opus 5.5']], () => S.claudeModel, change((v) => { S.claudeModel = v; }, false));
+    el('div', 'bm-note', cl, "Stored only in this vault's plugin settings. Get a key at console.anthropic.com. Don't share or sync data.json.");
+    btn(cl, 'Clear key', () => { S.claudeKey = ''; save(); renderView(); if (overlay === 'ask') renderOverlay(); }, 'bm-link');
     const foot = el('div', 'bm-foot', viewPanel);
     btn(foot, S.fewer ? 'More options' : 'Fewer options', change(() => { S.fewer = !S.fewer; }, false), 'bm-link');
     btn(foot, 'Walkthrough', () => startWalk(), 'bm-link');
     btn(foot, demo ? 'Back to your record' : 'Show a demo brain', () => setDemo(!demo), 'bm-link');
-    btn(foot, 'Reset', change(() => { const keep = { pinned: S.pinned, saved: S.saved }; Object.assign(S, clone(DEFAULTS), keep); root.dataset.theme = S.theme; renderLegend(); }), 'bm-link');
+    btn(foot, 'Reset', change(() => { const keep = { pinned: S.pinned, saved: S.saved, claudeKey: S.claudeKey, claudeModel: S.claudeModel }; Object.assign(S, clone(DEFAULTS), keep); root.dataset.theme = S.theme; renderLegend(); setMode(S.mode); applySide(); }), 'bm-link');
   }
 
   // ----- detail panel -----
   function closeDetail() {
     detail.classList.remove('is-open'); detailOf = null; lit = [];
-    if (focus >= 0 && !flown) { zoomT = 1; panT = [0, CY]; follow = null; }
+    if (focus >= 0 && !flown) { zoomT = homeZ(); panT = [0, homeP()]; follow = null; }
     focus = -1; wake();
   }
   function detailHead(title, sub) {
@@ -1835,7 +2317,7 @@ grid.id = gid;
     const acts = el('div', 'bm-actions', detail);
     btn(acts, 'Open note', () => host.open(nt.path));
     const pinned = S.pinned.includes(nt.path);
-    btn(acts, pinned ? 'Unpin' : 'Pin', () => { S.pinned = pinned ? S.pinned.filter((p) => p !== nt.path) : [...S.pinned, nt.path]; save(); renderSide(); openDetail(i); });
+    btn(acts, pinned ? 'Unpin' : 'Pin', () => { S.pinned = pinned ? S.pinned.filter((p) => p !== nt.path) : [...S.pinned, nt.path]; save(); renderFolders(); openDetail(i); });
     btn(acts, 'Focus in the brain', () => { focus = i; follow = () => [cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2]]; zoomT = 2.6; wake(); });
     const bodyEl = el('div', 'bm-body markdown-rendered', detail);
     Promise.resolve(host.read(nt.path)).then((text) => {
@@ -1894,11 +2376,196 @@ grid.id = gid;
     return head;
   }
   function renderOverlay() {
+    if (jio) { jio.disconnect(); jio = null; }
     clear(overlayEl);
     overlayEl.className = 'bm-overlay' + (overlay ? ' is-open bm-ov-' + overlay : '');
     if (overlay === 'navigator') renderNavigator();
     else if (overlay === 'timeline') renderTimeline();
     else if (overlay === 'table') renderTable();
+    else if (overlay === 'ask') renderAsk();
+    else if (overlay === 'calendar') renderCalendar();
+    else if (overlay === 'journal') renderJournal();
+  }
+
+  // ----- Calendar and Journal share one month grid (Monday first); st = {y, m, day} -----
+  const cal = { y: new Date().getFullYear(), m: new Date().getMonth(), day: null }, jcal = { y: cal.y, m: cal.m, day: null };
+  function monthGrid(parent, st, cellFn) {
+    const bar = el('div', 'bm-cal-nav', parent), step = (d) => { const t = new Date(st.y, st.m + d, 1); st.y = t.getFullYear(); st.m = t.getMonth(); renderOverlay(); };
+    btn(bar, '‹', () => step(-1), 'bm-x').setAttribute('aria-label', 'Previous month');
+    el('b', null, bar, `${MON[st.m]} ${st.y}`);
+    btn(bar, '›', () => step(1), 'bm-x').setAttribute('aria-label', 'Next month');
+    btn(bar, 'Today', () => { const t = new Date(); st.y = t.getFullYear(); st.m = t.getMonth(); st.day = ymd(t); renderOverlay(); }, 'bm-small');
+    const grid = el('div', 'bm-cal', parent), dim = new Date(st.y, st.m + 1, 0).getDate(), first = (new Date(st.y, st.m, 1).getDay() + 6) % 7, today = ymd(Date.now());
+    for (const d of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) el('span', 'bm-cal-h', grid, d);
+    for (let k = 0; k < first; k++) el('span', null, grid);
+    for (let d = 1; d <= dim; d++) {
+      const key = `${st.y}-${pad(st.m + 1)}-${pad(d)}`, b = btn(grid, '', null, 'bm-cal-day');
+      el('span', null, b, String(d));
+      if (key === st.day) b.classList.add('is-on');
+      if (key === today) b.classList.add('is-today');
+      cellFn(b, d, key);
+      b.setAttribute('aria-label', `${d} ${MON[st.m]} ${st.y}${b.title ? ', ' + b.title : ''}`);
+    }
+  }
+  function dayMap() {
+    if (!cache.days) {
+      const m = new Map();
+      for (let i = 0; i < n; i++) { const k = ymd(notes[i].date); let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(i); }
+      cache.days = m;
+    }
+    return cache.days;
+  }
+  function renderCalendar() {
+    overlayHead('Calendar');
+    const days = dayMap(), count = (k) => (days.get(k) || []).length;
+    let mx = 1; for (let d = 1; d <= 31; d++) mx = Math.max(mx, count(`${cal.y}-${pad(cal.m + 1)}-${pad(d)}`));
+    monthGrid(overlayEl, cal, (b, d, key) => {
+      const c = count(key);
+      if (c) { const dot = el('i', 'bm-heat', b), q = Math.sqrt(c / mx); dot.style.opacity = 0.35 + 0.65 * q; dot.style.transform = `scale(${0.6 + 0.6 * q})`; }
+      b.title = `${c} ${c === 1 ? 'note' : 'notes'}`;
+      b.onclick = () => { cal.day = key; renderOverlay(); };
+    });
+    if (cal.day) {
+      const ids = days.get(cal.day) || [];
+      el('div', 'bm-nav-title', overlayEl, `${fmtDate(Date.parse(cal.day + 'T12:00:00'))} · ${ids.length} ${ids.length === 1 ? 'note' : 'notes'}`);
+      for (const i of ids.slice(0, 100)) btn(overlayEl, notes[i].name, () => host.open(notes[i].path), 'bm-result');
+    }
+  }
+
+  // ----- Journal: a month grid of daily notes (a date as the name, or in a Journal/Daily folder) -----
+  const previews = new Map(), jcards = new Map();
+  let jio = null;
+  // A date matching the Daily notes format (or YYYY-MM-DD / DD-MM-YYYY) in the name wins; the file's date is used only for notes in a
+  // Journal/Journals/Daily folder whose name has no date.
+  function dailyDate(nt, cfg) {
+    const mo = window.moment;
+    if (mo && cfg && cfg.format) {
+      let rel = nt.path.replace(/\.md$/i, '');
+      if (cfg.folder && rel.startsWith(cfg.folder + '/')) rel = rel.slice(cfg.folder.length + 1);
+      for (const c of [rel, nt.name]) { const m = mo(c, cfg.format, true); if (m.isValid()) return m.hour(12).valueOf(); }
+    }
+    let m, t = NaN;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nt.name))) t = Date.parse(`${m[1]}-${m[2]}-${m[3]}T12:00:00`);
+    else if ((m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(nt.name))) t = Date.parse(`${m[3]}-${m[2]}-${m[1]}T12:00:00`);
+    return !Number.isNaN(t) || !/^(journals?|daily)$/i.test(nt.dir.split('/')[0]) ? t : nt.date;
+  }
+  function journalList() {
+    if (!cache.journal) {
+      const l = [], cfg = host.dailyConfig ? host.dailyConfig() : null;
+      for (let i = 0; i < n; i++) { const t = dailyDate(notes[i], cfg); if (!Number.isNaN(t)) l.push([i, t]); }
+      cache.journal = l.sort((a, b) => b[1] - a[1]);
+      cache.jmap = new Map();
+      for (const [i, t] of cache.journal) if (!cache.jmap.has(ymd(t))) cache.jmap.set(ymd(t), i);
+    }
+    return cache.journal;
+  }
+  function renderJournal() {
+    overlayHead('Journal');
+    const list = journalList(), jm = cache.jmap;
+    monthGrid(overlayEl, jcal, (b, d, key) => {
+      const i = jm.get(key), ms = Date.parse(key + 'T12:00:00');
+      if (i != null) el('i', 'bm-heat', b);
+      b.title = i != null ? notes[i].name : `Create journal for ${fmtDate(ms)}`;
+      b.onclick = () => {
+        if (i != null) host.open(notes[i].path);
+        else if (host.createDaily) host.createDaily(ms);
+        else new obsidian.Notice('Creating a journal note works inside Obsidian.');
+      };
+    });
+    const prefix = `${jcal.y}-${pad(jcal.m + 1)}`, month = list.filter(([, t]) => ymd(t).startsWith(prefix)).slice(0, 62);
+    el('div', 'bm-nav-title', overlayEl, `${month.length} ${month.length === 1 ? 'entry' : 'entries'} in ${MON[jcal.m]} ${jcal.y}`);
+    // Previews load only for rows that scroll into view.
+    if (jio) jio.disconnect();
+    jcards.clear();
+    jio = window.IntersectionObserver ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { jio.unobserve(e.target); e.target._load(); } }, { root: overlayEl }) : null;
+    for (const [i, t] of month) {
+      const nt = notes[i], b = el('button', 'bm-card', overlayEl); b.type = 'button'; b.onclick = () => host.open(nt.path);
+      const top = el('div', 'bm-card-top', b); el('b', null, top, nt.name); el('span', 'bm-count', top, fmtDate(t));
+      const pv = el('div', 'bm-snip', b, previews.get(nt.path) || '');
+      b._load = () => {
+        if (previews.has(nt.path)) return;
+        Promise.resolve(host.read(nt.path)).then((tx) => {
+          const line = String(tx || '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').split(/\r?\n/).map((x) => x.replace(/^[#>*\-\s]+/, '').trim()).find(Boolean) || '';
+          previews.set(nt.path, line.slice(0, 120)); pv.textContent = previews.get(nt.path);
+        }).catch(() => { previews.set(nt.path, ''); });
+      };
+      jcards.set(nt.path, b);
+      if (jio) jio.observe(b); else b._load();
+    }
+  }
+
+  // ----- Ask Claude: the notes most related to the question go to the model; the chat lives in memory only -----
+  function relevantNotes(q) {
+    const words = (q.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []), score = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const nm = notes[i].name.toLowerCase(), tg = notes[i].tags.join(' ').toLowerCase(), pa = notes[i].dir.toLowerCase();
+      for (const w of words) score[i] += (nm.includes(w) ? 3 : 0) + (tg.includes(w) ? 2 : 0) + (pa.includes(w) ? 1 : 0);
+    }
+    const top = [...Array(n).keys()].sort((a, b) => score[b] - score[a] || degree[b] - degree[a]).slice(0, 8);
+    return top.filter((i, k) => score[i] > 0 || k < 4);
+  }
+  async function sendAsk(q) {
+    q = q.trim();
+    if (!q || asking) return;
+    chat.push({ role: 'user', text: q }); asking = true; renderChat();
+    const fail = (text) => chat.push({ role: 'assistant', text, err: true });
+    try {
+      if (!host.ask) throw new Error('local');
+      const picked = relevantNotes(q);
+      const docs = await Promise.all(picked.map(async (i) => `## [[${notes[i].name}]]\n${String((await host.read(notes[i].path)) || '').slice(0, 3000)}`));
+      const msgs = chat.filter((m) => !m.err).slice(-10).map((m) => ({ role: m.role, content: m.text }));
+      while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+      msgs[msgs.length - 1].content = `Notes:\n\n${docs.join('\n\n---\n\n')}\n\nQuestion: ${q}`;
+      const text = await host.ask({ model: S.claudeModel, key: S.claudeKey, system: "You answer questions about the user's Obsidian notes. Use only the notes given. Cite notes as [[Note name]]. UK spelling. Be brief.", messages: msgs });
+      chat.push({ role: 'assistant', text: text || '(No answer.)', src: picked.map((i) => notes[i]) });
+    } catch (e) {
+      const m = String(e && e.message || e).replace(/sk-ant-[\w-]+/g, '[key]');
+      fail(m === 'local' ? 'Ask Claude works inside Obsidian.' : /^401/.test(m) ? 'Key rejected, check it in View → Claude.' : 'Claude could not answer: ' + m.slice(0, 200));
+    }
+    asking = false; if (overlay === 'ask') renderChat(true);
+  }
+  let askList = null, askInput = null;
+  function renderChat(focusInput) {
+    if (!askList) return;
+    clear(askList);
+    if (!chat.length) el('div', 'bm-note', askList, 'Ask a question and the most relevant notes are sent to Claude with it.');
+    for (const m of chat) {
+      const b = el('div', 'bm-msg is-' + m.role + (m.err ? ' is-err' : ''), askList);
+      if (m.role === 'user' || m.err) b.textContent = m.text;
+      else {
+        b.classList.add('markdown-rendered'); host.renderMarkdown(m.text, b, '');
+        if (m.src && m.src.length) {
+          const sr = el('div', 'bm-sources', b, 'Sources: ');
+          for (const nt of m.src) btn(sr, nt.name, () => host.open(nt.path), 'bm-link');
+        }
+      }
+    }
+    if (asking) { const t = el('div', 'bm-msg is-assistant', askList); el('i', 'bm-think', t); el('span', null, t, ' Thinking…'); }
+    askList.scrollTop = askList.scrollHeight;
+    if (askInput) askInput.disabled = asking;
+    if (focusInput && askInput) askInput.focus();
+  }
+  function renderAsk() {
+    overlayHead('Ask Claude');
+    if (!S.claudeKey) {
+      el('p', 'bm-note', overlayEl, 'Add your Claude API key to ask questions about your notes. Get one at console.anthropic.com, then paste it in View → Claude. It is stored only in this vault\'s plugin settings.');
+      btn(overlayEl, 'Open View settings', () => toggleView(true), 'bm-small');
+      askList = askInput = null;
+      return;
+    }
+    askList = el('div', 'bm-chat', overlayEl);
+    askList.setAttribute('role', 'log'); askList.setAttribute('aria-live', 'polite');
+    askList.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a.internal-link');
+      if (a) { e.preventDefault(); host.open(a.getAttribute('data-href') || a.textContent); }
+    });
+    const bar = el('div', 'bm-ask-bar', overlayEl);
+    askInput = el('textarea', 'bm-ask-input', bar); askInput.rows = 1; askInput.placeholder = 'Ask about your notes…'; askInput.setAttribute('aria-label', 'Ask about your notes');
+    const send = () => { const q = askInput.value; askInput.value = ''; sendAsk(q); };
+    askInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+    const sb = btn(bar, '', send, 'bm-send'); sb.setAttribute('aria-label', 'Send');
+    sb.replaceChildren(icon('send', 16, 1.8));
+    renderChat(true);
   }
 
   // Navigator: folders on the left, cards on the right.
@@ -2078,7 +2745,8 @@ grid.id = gid;
     for (const g of folders) {
       const r = el('div', 'bm-list-row', fl), cb = el('input', null, r); cb.type = 'checkbox'; cb.checked = !t.hidden.includes(g.key);
       cb.setAttribute('aria-label', 'Show ' + g.key);
-      cb.onchange = set({ hidden: cb.checked ? t.hidden.filter((x) => x !== g.key) : [...t.hidden, g.key] });
+      // Read the box when it changes, not when the list is drawn.
+      cb.onchange = () => set({ hidden: cb.checked ? t.hidden.filter((x) => x !== g.key) : [...t.hidden, g.key] })();
       el('span', null, r, g.key); el('span', 'bm-count', r, String(g.ids.length));
       btn(r, 'Only', set({ hidden: folders.map((f) => f.key).filter((k) => k !== g.key) }), 'bm-small');
     }
@@ -2233,17 +2901,33 @@ grid.id = gid;
     if (mapOpen) closeMap();
     else if (walkStep >= 0) { walkStep = -1; renderWalk(); }
     else if (results.firstChild) clear(results);
-    else if (flown) backOut();
+    else if (fz || flown) backOut();
     else if (detail.classList.contains('is-open')) closeDetail();
     else if (overlay) setOverlay('');
     else if (viewPanel.classList.contains('is-open')) toggleView(false);
     else if (sel) setSelection(null, '');
+    else if (zoomT !== homeZ() || panT[0] !== 0 || panT[1] !== homeP()) resetPanZoom();
     else return;
     e.preventDefault();
   });
 
+  // Data normally refreshes only on request; Journal and Calendar reload straight away so a new daily note appears.
+  let reloadT = 0;
+  const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(() => { const st = overlayEl.scrollTop; load(); renderOverlay(); overlayEl.scrollTop = st; }, 300); };
+
+  // Any input counts as activity (it reforms a dispersed body); a hidden view stops drawing, and wakes when shown again.
+  const poke = () => { lastInput = performance.now(); if (!hold && dispGoal) setGoal(0); wake(); };
+  for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown']) root.addEventListener(ev, poke, { passive: true });
+  const onVis = () => { if (!document.hidden) wake(); };
+  document.addEventListener('visibilitychange', onVis);
+  const vio = window.IntersectionObserver ? new IntersectionObserver((es) => { shown = es[es.length - 1].isIntersecting || root.getBoundingClientRect().width > 0; if (shown) wake(); }) : null; // hidden only if it is off-screen and has no size
+  if (vio) vio.observe(root);
+
   // ----- start -----
   root.dataset.theme = S.theme;
+  if (S.mode === 'universe') { angle = 0; pitch = 0; }
+  else { zoom = zoomT = 3.2; pan = [0, BRAIN.cy]; panT = [0, BRAIN.cy]; lodIn = true; }
+  applySide();
   const ro = new ResizeObserver(resize);
   ro.observe(main);
   resize();
@@ -2252,11 +2936,15 @@ grid.id = gid;
   wake();
 
   return {
-    changed() { stale++; renderStatus(); },
+    changed() { stale++; renderStatus(); if (overlay === 'journal' || overlay === 'calendar') reload(); },
+    resync: reload,
+    // A note's text changed: only its journal preview is stale, so refresh that one card.
+    modified(path) { stale++; renderStatus(); previews.delete(path); const b = jcards.get(path); if (overlay === 'journal' && b && b.isConnected) b._load(); },
+    reload,
     focusSearch() { search.focus(); search.select(); },
     toggleMap() { if (mapOpen) closeMap(); else openMap(); },
-    destroy() { cancelAnimationFrame(raf); raf = -1; cancelAnimationFrame(miniRaf); miniRaf = -1; ro.disconnect(); clear(root); },
-    _debug: () => ({ n, vis, cur, lay, labels, legend, ans, hits, sel, overlay, S, A, zoom, pan, flown, raf, hoverSec, navState, sectionAt, proj, dproj, mapOpen: () => mapOpen, mapFocus: () => mapFocus, mapGeo: () => mapGeo }),
+    destroy() { for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown']) root.removeEventListener(ev, poke); document.removeEventListener('visibilitychange', onVis); if (vio) vio.disconnect(); clearTimeout(reloadT); if (jio) jio.disconnect(); if (recorder) { recorder.onstop = null; recorder.stop(); clearInterval(recTimer); } cancelAnimationFrame(raf); raf = -1; cancelAnimationFrame(miniRaf); miniRaf = -1; ro.disconnect(); clear(root); },
+    _debug: () => ({ hubs, dispGoal: () => dispGoal, n, vis, cur, lay, labels, legend, ans, hits, sel, overlay, S, A, zoom, pan, flown, raf, hoverSec, navState, sectionAt, proj, dproj, mapOpen: () => mapOpen, mapFocus: () => mapFocus, mapGeo: () => mapGeo }),
   };
 }
 
@@ -2283,6 +2971,13 @@ function collect(app) {
   return { notes, links };
 }
 
+function dailyConfig(app, full) {
+  const dn = app.internalPlugins && app.internalPlugins.getPluginById && app.internalPlugins.getPluginById('daily-notes');
+  const o = (dn && dn.instance && dn.instance.options) || {}, c = { folder: String(o.folder || '').replace(/^\/+|\/+$/g, ''), format: o.format || 'YYYY-MM-DD' };
+  if (full) c.template = o.template;
+  return c;
+}
+
 class BrainView extends ItemView {
   constructor(leaf, plugin) { super(leaf); this.plugin = plugin; }
   getViewType() { return VIEW; }
@@ -2298,6 +2993,38 @@ class BrainView extends ItemView {
       open: (path) => app.workspace.openLinkText(path, '', false),
       read: (path) => { const f = app.vault.getAbstractFileByPath(path); return f ? app.vault.cachedRead(f) : ''; },
       recent: () => app.workspace.getLastOpenFiles(),
+      // The Daily notes core plugin's folder and date format, so the Journal recognises the same notes createDaily makes.
+      dailyConfig: () => dailyConfig(app),
+      // The only place the plugin writes a note, and only on the user's click: it makes the Daily notes file for a date, then opens it.
+      createDaily: async (ms) => {
+        try {
+          const o = dailyConfig(app, true), mo = window.moment || obsidian.moment, name = mo(ms).format(o.format);
+          const path = obsidian.normalizePath(o.folder ? o.folder + '/' + name + '.md' : name + '.md');
+          if (!app.vault.getAbstractFileByPath(path)) {
+            const dir = path.split('/').slice(0, -1);
+            for (let k = 1; k <= dir.length; k++) { const p = dir.slice(0, k).join('/'); if (!app.vault.getAbstractFileByPath(p)) { try { await app.vault.createFolder(p); } catch (e) { /* folder exists */ } } }
+            let content = '';
+            if (o.template) {
+              const tp = obsidian.normalizePath(/\.md$/.test(o.template) ? o.template : o.template + '.md'), tf = app.vault.getAbstractFileByPath(tp);
+              if (tf && tf.extension) {
+                const title = name.split('/').pop();
+                content = (await app.vault.read(tf)).replace(/{{\s*(date|time)\s*(?::([^}]*?))?\s*}}/gi, (_, kind, fmt) => mo(ms).format(fmt || (kind.toLowerCase() === 'date' ? o.format : 'HH:mm'))).replace(/{{\s*title\s*}}/gi, title);
+              }
+            }
+            await app.vault.create(path, content);
+          }
+          await app.workspace.openLinkText(path, '', false);
+          if (this.brain) this.brain.reload();
+        } catch (e) { new obsidian.Notice('Could not create the journal note: ' + String(e && e.message || e).slice(0, 120)); }
+      },
+      ask: async ({ model, key, system, messages }) => {
+        const r = await obsidian.requestUrl({ url: 'https://api.anthropic.com/v1/messages', method: 'POST', throw: false, headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model, max_tokens: 1024, system, messages }) });
+        let j = null, txt = '';
+        try { j = r.json; } catch (e) { /* not JSON */ }
+        try { txt = String(r.text || '').slice(0, 200); } catch (e) { /* no body */ }
+        if (r.status >= 400 || !j || !Array.isArray(j.content)) throw new Error(r.status + ' ' + ((j && j.error && j.error.message) || txt));
+        return j.content.map((c) => c.text || '').join('');
+      },
       // shortcut: app.setting is Obsidian's internal settings API (stable for years but undocumented); falls back to a notice.
       openHotkeys: () => {
         try {
@@ -2314,7 +3041,13 @@ class BrainView extends ItemView {
     });
     // Don't redraw under the user's hands; offer a refresh instead.
     const changed = () => this.brain && this.brain.changed();
-    this.registerEvent(app.metadataCache.on('changed', changed));
+    // New, deleted and renamed files reload Journal/Calendar; edits only refresh that note's preview.
+    const edited = (f) => this.brain && f && this.brain.modified(f.path);
+    // Opened before Obsidian finished indexing: links were missing, so rebuild once when they resolve.
+    if (!app.metadataCache.resolved) { const once = app.metadataCache.on('resolved', () => { app.metadataCache.offref(once); if (this.brain) this.brain.resync(); }); this.registerEvent(once); }
+    this.registerEvent(app.metadataCache.on('changed', edited));
+    this.registerEvent(app.vault.on('modify', edited));
+    this.registerEvent(app.vault.on('create', changed));
     this.registerEvent(app.vault.on('delete', changed));
     this.registerEvent(app.vault.on('rename', changed));
   }
@@ -2326,6 +3059,8 @@ class BrainPlugin extends Plugin {
     const saved = (await this.loadData()) || {};
     this.settings = Object.assign(clone(DEFAULTS), saved);
     this.settings.table = Object.assign(clone(TABLE), saved.table || {});
+    // One-time: installs still on the grey Mono palette move to Neural (nothing else is touched).
+    if (saved.palette === 'Mono' && !saved.neuralMigrated) { this.settings.palette = 'Neural'; this.settings.neuralMigrated = true; await this.saveData(this.settings); }
     // Older versions moved the brain view to Layout while the Table builder was open and could save it that way.
     if ('morphBefore' in saved) { this.settings.morph = saved.morphBefore || 0; delete this.settings.morphBefore; }
     delete this.settings.mapKey;
@@ -2349,4 +3084,4 @@ class BrainPlugin extends Plugin {
 
 module.exports = BrainPlugin;
 module.exports.createBrain = createBrain;
-module.exports._test = { runForm, orderGroups, dayStats, buildFields, makeDemo, smooth, treemap, regionOf, buildBody, makeSections, sectionOfPoint, placeAnatomy, spineAt, BRAIN };
+module.exports._test = { DEFAULTS, PALETTES, runForm, orderGroups, dayStats, buildFields, makeDemo, smooth, treemap, regionOf, buildBody, makeSections, sectionOfPoint, placeAnatomy, spineAt, BRAIN };
